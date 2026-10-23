@@ -6,19 +6,18 @@ import { ArrowLeft, ExternalLink, FileText } from "lucide-react";
 import { GameActions } from "@/components/GameActions";
 import { GameCard } from "@/components/GameCard";
 import { SOCIAL } from "@/lib/site";
+import { loadCatalog } from "@/lib/catalog-store";
+import { cache } from "react";
+
+export const dynamic = "force-dynamic";
+const getCatalog = cache(loadCatalog);
 import {
   MATERIAL_KINDS,
   type MaterialKind,
   bestPlayersText,
-  games,
-  gamesBySlug,
   playersText,
   recPlayersText,
 } from "@/lib/games";
-
-export function generateStaticParams() {
-  return games.map((g) => ({ slug: g.slug }));
-}
 
 export async function generateMetadata({
   params,
@@ -26,11 +25,12 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const game = gamesBySlug.get(slug);
+  const catalog = await getCatalog();
+  const game = catalog.games.find((entry) => entry.slug === slug);
   if (!game) return { title: "게임을 찾을 수 없습니다" };
   return {
     title: `${game.nameKr} · 보드게임 컬렉션`,
-    description: `${game.nameEn} — 난이도 ${game.weight ?? "—"} · ${game.minPlayers}~${game.maxPlayers}인`,
+    description: `${game.nameEn || game.nameKr} — 난이도 ${game.weight ?? "—"} · ${playersText(game)}`,
   };
 }
 
@@ -40,7 +40,9 @@ export default async function GamePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const game = gamesBySlug.get(slug);
+  const catalog = await getCatalog();
+  const game = catalog.games.find((entry) => entry.slug === slug);
+  if (!game && catalog.error) throw new Error("추가한 게임 목록을 불러오지 못했습니다.");
   if (!game) notFound();
 
   const byKind = new Map<MaterialKind, typeof game.materials>();
@@ -179,6 +181,7 @@ export default async function GamePage({
                 }
               />
               {game.baseGame && <Row label="확장" value={`「${game.baseGame}」의 확장`} />}
+              {game.addedAt && <Row label="목록 추가일" value={new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul" }).format(new Date(game.addedAt))} />}
               <Row label="발매" value={game.year ? `${game.year}년` : "—"} />
               <Row label="분류" value={game.gameType || "—"} />
               <Row label="디자이너" value={game.designers.join(", ") || "—"} />

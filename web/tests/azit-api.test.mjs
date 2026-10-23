@@ -5,6 +5,7 @@ import { createRequire, registerHooks } from "node:module";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
+const nextServerPath = require.resolve("next/server");
 const state = { database: null, user: null, authError: null, discordStatus: 200, messages: [] };
 globalThis.__azitApiCheck = state;
 process.env.NEXT_PUBLIC_COLLECTION = "";
@@ -21,7 +22,7 @@ registerHooks({
       return { url: `azit-check:${specifier}`, shortCircuit: true };
     }
     if (specifier.startsWith("@/")) return next(new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url).href, context);
-    if (specifier === "next/server") return next(require.resolve(specifier), context);
+    if (specifier === "next/server") return next(nextServerPath, context);
     return next(specifier, context);
   },
   load(url, context, next) {
@@ -56,7 +57,7 @@ function post(body = input, overrides = {}) {
     body: JSON.stringify(body), ...overrides,
   });
 }
-function database({ error = null, emptyUpdate = false } = {}) {
+function database({ error = null, emptyUpdate = false, readData, readThrows = false } = {}) {
   const writes = [];
   const selects = [];
   return {
@@ -83,7 +84,7 @@ function database({ error = null, emptyUpdate = false } = {}) {
         or() { return this; }, order() { return this; }, limit() { return this; }, range() { return this; },
         single: async () => ({ data: error ? null : project(), error }),
         maybeSingle: async () => ({ data: error || (operation === "update" && emptyUpdate) ? null : project(), error }),
-        then(resolve) { return Promise.resolve({ data: error ? null : [project()], error }).then(resolve); },
+        then(resolve, reject) { return (readThrows ? Promise.reject(new Error("offline")) : Promise.resolve({ data: readData === undefined ? (error ? null : [project()]) : readData, error })).then(resolve, reject); },
       };
       return query;
     },
@@ -99,6 +100,12 @@ test("public schedule projects only time/status, and failures never become empty
   const { bookings } = await response.json();
   assert.deepEqual(Object.keys(bookings[0]).sort(), ["end_at", "id", "start_at", "status"]);
   assert.equal(state.database.selects[0], "id, start_at, end_at, status");
+  for (const options of [{ error: { code: "offline" } }, { readData: null }, { readData: {} }, { readThrows: true }]) {
+    state.database = database(options);
+    const failed = await api.GET(request);
+    assert.equal(failed.status, 503);
+    assert.equal((await failed.json()).bookings, undefined);
+  }
   state.database = null;
   assert.equal((await api.GET(request)).status, 503);
   assert.equal((await api.GET(new Request("http://azit.test/api/azit?from=2026-02-30&to=2026-03-05"))).status, 400);

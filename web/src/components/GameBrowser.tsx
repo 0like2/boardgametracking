@@ -7,7 +7,7 @@ import { type Game, type PlayerFit, materialCount, playerFit } from "@/lib/games
 import { GameCard } from "./GameCard";
 import { GameSheet } from "./GameSheet";
 
-type Sort = "name" | "weight" | "weightDesc" | "rating" | "year";
+type Sort = "name" | "weight" | "weightDesc" | "rating" | "year" | "added";
 
 const WEIGHT_BANDS = [
   { key: "light", label: "입문 ~2.0", min: 0, max: 2 },
@@ -95,6 +95,8 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
           return (b.weight ?? -1) - (a.weight ?? -1) || byName(a, b);
         case "rating":
           return (b.rating ?? -1) - (a.rating ?? -1) || byName(a, b);
+        case "added":
+          return (b.addedAt ? Date.parse(b.addedAt) : 0) - (a.addedAt ? Date.parse(a.addedAt) : 0) || byName(a, b);
         case "year":
           return (b.year ?? 0) - (a.year ?? 0) || byName(a, b);
         default:
@@ -146,6 +148,7 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          aria-label="게임 이름 또는 디자이너 검색"
           placeholder="게임 이름 또는 디자이너 검색"
           className="w-full rounded-xl border border-line bg-panel py-3 pr-4 pl-11 text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
         />
@@ -241,6 +244,7 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
         )}
 
         <select
+          aria-label="게임 정렬"
           value={sort}
           onChange={(e) => setSort(e.target.value as Sort)}
           className="ml-auto rounded-lg border border-line bg-panel px-3 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
@@ -249,7 +253,8 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
           <option value="weight">난이도 낮은순</option>
           <option value="weightDesc">난이도 높은순</option>
           <option value="rating">평점순</option>
-          <option value="year">최신순</option>
+          <option value="added">최근 추가순</option>
+          <option value="year">출시연도순</option>
         </select>
       </div>
 

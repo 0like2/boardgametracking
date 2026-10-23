@@ -46,6 +46,8 @@ export type Game = {
   baseGame: string | null;
   year: number | null;
   batch: string;
+  /** Date this game was first imported; not its purchase date. */
+  addedAt?: string;
   minPlayers: number;
   maxPlayers: number;
   bestPlayers: number[];
@@ -85,10 +87,13 @@ export const games: Game[] = (rawGames as unknown as Omit<Game, "materials">[]).
   materials: materialsById[g.id] ?? [],
 }));
 
-export const gamesBySlug = new Map(games.map((g) => [g.slug, g]));
+export const allKnownGames: Game[] = [...new Map(
+  [...rawGamesB, ...rawGamesMain].map((g) => [g.id, { ...g, materials: materialsById[g.id] ?? [] } as Game]),
+).values()];
+const localCoverIds = new Set(allKnownGames.map((g) => g.id));
 
 export function coverSrc(game: Game): string {
-  return `/covers/${game.id}.jpg`;
+  return localCoverIds.has(game.id) ? `/covers/${game.id}.jpg` : "/game-placeholder.svg";
 }
 
 /** BGG weight is 1..5; render it as a 0..100 gauge. */
@@ -103,6 +108,7 @@ export function ratingPct(rating: number | null): number {
 }
 
 export function playersText(game: Game): string {
+  if (game.minPlayers < 1 || game.maxPlayers < 1) return "인원 미등록";
   return game.minPlayers === game.maxPlayers
     ? `${game.minPlayers}인`
     : `${game.minPlayers}~${game.maxPlayers}인`;
@@ -169,13 +175,13 @@ export function allMechanics(): string[] {
   return rankedValues((g) => g.mechanics);
 }
 
-export function allGameTypes(): string[] {
-  return rankedValues((g) => (g.gameType ? [g.gameType] : []));
+export function allGameTypes(catalog = games): string[] {
+  return rankedValues((g) => (g.gameType ? [g.gameType] : []), catalog);
 }
 
-function rankedValues(pick: (g: Game) => string[]): string[] {
+function rankedValues(pick: (g: Game) => string[], catalog = games): string[] {
   const counts = new Map<string, number>();
-  for (const g of games) {
+  for (const g of catalog) {
     for (const v of pick(g)) counts.set(v, (counts.get(v) ?? 0) + 1);
   }
   return [...counts.entries()]

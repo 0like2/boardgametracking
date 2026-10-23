@@ -29,25 +29,30 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "조회 기간을 다시 확인해주세요." }, { status: 400 });
   }
 
-  const supabase = serverSupabase();
-  if (!supabase) return unavailable();
   const bookings: AvailabilityBooking[] = [];
-  for (let page = 0; page < 10; page += 1) {
-    const { data, error } = await supabase
-      .from("space_bookings")
-      .select("id, start_at, end_at, status")
-      .lt("start_at", range.end)
-      .gt("end_at", range.start)
-      .order("start_at", { ascending: true })
-      .order("id", { ascending: true })
-      .range(page * 1000, page * 1000 + 999);
-    if (error) {
-      console.error("[azit] availability query failed:", error.code ?? "unknown");
-      return unavailable();
+  try {
+    const supabase = serverSupabase();
+    if (!supabase) return unavailable();
+    for (let page = 0; page < 10; page += 1) {
+      const { data, error } = await supabase
+        .from("space_bookings")
+        .select("id, start_at, end_at, status")
+        .lt("start_at", range.end)
+        .gt("end_at", range.start)
+        .order("start_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(page * 1000, page * 1000 + 999);
+      if (error || !Array.isArray(data)) {
+        console.error("[azit] availability query failed:", error?.code ?? "invalid response");
+        return unavailable();
+      }
+      bookings.push(...(data as AvailabilityBooking[]));
+      if (data.length < 1000) break;
+      if (page === 9) return unavailable();
     }
-    bookings.push(...((data ?? []) as AvailabilityBooking[]));
-    if ((data?.length ?? 0) < 1000) break;
-    if (page === 9) return unavailable();
+  } catch {
+    console.error("[azit] availability query failed");
+    return unavailable();
   }
   return NextResponse.json(
     { bookings, updatedAt: new Date().toISOString() },

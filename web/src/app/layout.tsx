@@ -74,6 +74,7 @@ export default function RootLayout({
 
         <footer className="border-t border-line px-4 py-8 text-center text-xs text-ink-faint">
           데이터 출처 · 보드라이프 / BoardGameGeek
+          {SOCIAL && <nav aria-label="운영자 메뉴" className="mt-3 flex justify-center gap-4"><Link href="/collection/import" className="rounded hover:text-ink">컬렉션 관리</Link><Link href="/azit/admin" className="rounded hover:text-ink">예약 관리</Link></nav>}
         </footer>
       </body>
     </html>

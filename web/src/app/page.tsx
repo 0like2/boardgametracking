@@ -1,10 +1,14 @@
 import { GameBrowser } from "@/components/GameBrowser";
-import { allGameTypes, games, materialCount } from "@/lib/games";
+import { allGameTypes, materialCount } from "@/lib/games";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays } from "lucide-react";
 import { SOCIAL } from "@/lib/site";
+import { loadCatalog } from "@/lib/catalog-store";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const { games, error } = await loadCatalog();
   const withMaterials = games.filter((g) => materialCount(g) > 0).length;
 
   return (
@@ -30,7 +34,8 @@ export default function Home() {
         </div>
       </section>
 
-      <GameBrowser games={games} gameTypes={allGameTypes()} />
+      {error && <p role="alert" className="mx-auto mt-4 max-w-6xl rounded-xl border border-weight/30 bg-weight/10 px-4 py-3 text-sm text-weight">{error} 현재 기본 목록만 표시하고 있습니다.</p>}
+      <GameBrowser games={games} gameTypes={allGameTypes(games)} />
     </>
   );
 }

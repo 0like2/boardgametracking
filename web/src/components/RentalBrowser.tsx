@@ -1,5 +1,6 @@
 "use client";
 
+import { gameKey } from "@/lib/award-tree";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarRange, CheckCircle2, Search, X } from "lucide-react";
@@ -48,10 +49,10 @@ export function RentalBrowser({ games, initialSlug }: { games: Game[]; initialSl
   }, [selected]);
 
   const visible = useMemo(() => {
-    const needle = query.toLowerCase().replace(/\s/g, "");
+    const needle = gameKey(query);
     if (!needle) return games;
     return games.filter((game) =>
-      `${game.nameKr} ${game.nameEn}`.toLowerCase().replace(/\s/g, "").includes(needle),
+      gameKey(`${game.nameKr} ${game.nameEn}`).includes(needle),
     );
   }, [games, query]);
 
@@ -110,7 +111,7 @@ export function RentalBrowser({ games, initialSlug }: { games: Game[]; initialSl
                     alt=""
                     fill
                     sizes="(max-width: 640px) 50vw, 260px"
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="object-contain p-3 transition-transform duration-300 group-hover:scale-105"
                   />
                   <span className={`absolute right-2 top-2 rounded-full px-2 py-1 text-[10px] font-black ${
                     booked.length ? "bg-weight text-white" : "bg-white/90 text-ink"

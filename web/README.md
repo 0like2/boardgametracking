@@ -10,7 +10,7 @@
 - `/awards`에서 올해의 보드게임, 올해의 머더 미스터리, 내년에 해보고 싶은 게임을 각각 뽑습니다. 같은 브라우저 쿠키로 부문별 한 표와 전체 공개 글 한 개를 수정할 수 있습니다. 쿠키 삭제나 다른 기기 사용에 따른 중복 참여는 막지 않습니다. 관리자만 글을 숨길 수 있습니다.
 - 기본 후보 외에는 BGDB 외부 검색과 제목 직접 입력을 이용할 수 있습니다. 검색 한도에 도달하거나 응답이 없으면 직접 입력한 이름표가 선물로 표시됩니다.
 - 투표가 반영되면 홈과 투표 화면에 해당 상자가 걸립니다. 같은 게임의 득표수는 묶어 표시합니다. 내 표는 노란색 리본으로 표시하며 참가자의 신원은 트리에 표시하지 않습니다.
-- `/mystery`에는 `data/mystery-shelf.json`의 소장 순서로 28개를 표시합니다. 운명의 세 여신은 서재와 머미 투표에서 한 묶음이고, 개별 작품 상세와 리뷰는 30종입니다. `space_admins` 운영자가 작품당 별점 하나와 공개 글 하나를 작성·수정·삭제합니다. 테스트 미리보기는 개발 모드, 로컬 호스트, `AWARDS_PREVIEW=1`, `SUPABASE_SERVICE_ROLE_KEY=local-fixture`가 모두 맞을 때만 메모리를 씁니다.
+- `/mystery`에는 `data/mystery-shelf.json`의 소장 순서로 29개를 표시합니다. 운명의 세 여신은 서재와 머미 투표에서 한 묶음이고, 개별 작품 상세와 리뷰는 31종입니다. `space_admins` 운영자가 작품당 별점 하나와 공개 글 하나를 작성·수정·삭제합니다. 테스트 미리보기는 개발 모드, 로컬 호스트, `AWARDS_PREVIEW=1`, `SUPABASE_SERVICE_ROLE_KEY=local-fixture`가 모두 맞을 때만 메모리를 씁니다.
 - 개발 환경에서만 `AWARDS_PREVIEW=1`로 켜면 투표와 글이 메모리에 저장됩니다. 이 값은 예약이나 대여 DB에는 영향을 주지 않습니다. 테스트할 때 별도 DB를 사용하고 실제 알림 웹후크를 비워 두세요.
 - 이번 개편에 사용한 매거진 표지와 게임 상자의 재게시 권한은 공개 전 확인이 필요합니다.
 
@@ -116,7 +116,7 @@ python export_web_data.py    # -> web/data/games.json
 python build_materials.py    # -> web/public/materials/ + web/data/materials.json
 ```
 
-원본 엑셀은 그대로 두고 `export_web_data.py`의 추가 목록(`CURATED_GAMES`)과 판매 목록(`SOLD_IDS`)을 반영해 재생성합니다. 표지는 `web/public/covers/<id>.jpg`에 둡니다. 야단법석 달리기는 두 번째 목록의 기존 게임 정보를 재사용합니다.
+원본 엑셀은 그대로 두고 `export_web_data.py`의 추가 목록(`CURATED_GAMES`)과 판매 목록(`SOLD_IDS`)을 반영해 재생성합니다. 표지는 보드라이프 게임 상세의 대표 이미지(`og:image`)를 우선 사용합니다. 새로 대조한 게임은 `web/data/boardlife.json`에 기존 게임 키별로 보드라이프 ID와 원본 URL을 기록합니다. 기존 표지는 `web/public/covers/<id>.jpg`에서 읽고 별도 파일은 `localCover`로 지정합니다. 보드라이프에 없는 게임은 확인된 개별 표지를 유지합니다. 기존 게임 키와 상세 주소는 투표, 리뷰, 대여 이력을 위해 유지합니다. 야단법석 달리기는 두 번째 목록의 기존 게임 정보를 재사용합니다.
 
 새 자료를 붙이려면 `build_materials.py`의 `MAP`에
 `(게임 한글명, 종류, 라벨, 파일명)` 한 줄을 추가하세요. 2.5MB가 넘는 PDF는

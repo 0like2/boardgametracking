@@ -43,7 +43,7 @@ export function Gauge({ label, value, max, color, ticks, compact }: Props) {
         className={`shrink-0 font-bold tnum ${compact ? "text-xs" : "text-base"}`}
         style={{ color: value == null ? "var(--ink-faint)" : color }}
       >
-        {value == null ? "—" : value.toFixed(1)}
+        {value == null ? "—" : value.toFixed(max === 5 ? 2 : 1)}
       </span>
     </div>
   );

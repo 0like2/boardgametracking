@@ -41,27 +41,27 @@ MYSTERY_SHELF = ROOT / "web/data/mystery-shelf.json"
 CURATED_GAMES = [
     ("20722", 430533, "포르마지오", "Formaggio", 2025, 1, 4, 30, 45, 14, 2.40, None, "전략게임", None),
     ("bgg-411033", 411033, "와인 셀러", "Wine Cellar", 2025, 1, 8, 20, 20, 10, 1.63, None, "가족게임", None),
-    ("bgg-469383", 469383, "그린우드", "Greenwood", 2026, 1, 4, 40, 160, None, 3.30, None, "전략게임", None),
+    ("bgg-469383", 469383, "그린우드", "Greenwood", 2026, 1, 4, 40, 160, 14, None, None, "전략게임", None),
     ("bgg-357873", 357873, "올드 킹스 크라운", "The Old King's Crown", 2025, 1, 4, 60, 120, None, 3.72, None, "전략게임", None),
-    ("bgg-284378", 284378, "칸반 EV", "Kanban EV", 2020, 1, 4, 60, 180, 14, 4.30, None, "전략게임", None),
-    ("18671", 375459, "스피크이지", "Speakeasy", 2025, 1, 4, 90, 180, 14, 4.30, None, "전략게임", None),
+    ("bgg-284378", 284378, "칸반 EV", "Kanban EV", 2020, 1, 4, 60, 180, 12, 4.30, None, "전략게임", None),
+    ("18671", 375459, "스피크이지", "Speakeasy", 2025, 1, 4, 40, 160, 14, 4.10, None, "전략게임", None),
     ("17477", 365137, "정령섬: 자연의 화신", "Spirit Island: Nature Incarnate", 2023, 1, 6, 90, 180, 14, 4.46, None, "전략게임", "정령섬"),
-    ("17475", 356510, "정령섬: 깃털과 화염", "Spirit Island: Feather & Flame", 2022, 1, 4, 90, 120, 14, None, None, "전략게임", "정령섬"),
+    ("17475", 356510, "정령섬: 깃털과 화염", "Spirit Island: Feather & Flame", 2022, 1, 4, 90, 120, 14, 4.44, None, "전략게임", "정령섬"),
     ("white-castle-trade", None, "백로성: 교역", "The White Castle: Trade", 2026, 1, 4, 80, 80, None, None, None, "전략게임", "백로성"),
     ("22216", None, "아브라카 후?", "Abraca Who?", 2026, 3, 6, 15, 15, 8, None, None, "가족게임", None),
-    ("7212", 205059, "광기의 저택 (2판)", "Mansions of Madness: Second Edition", 2016, 1, 5, 120, 180, 14, 2.68, None, "테마게임", None),
-    ("bgg-256633", 256633, "광기의 저택: 뱀이 서린 길", "Mansions of Madness: Path of the Serpent", 2019, 1, 5, 120, 180, 14, None, None, "테마게임", "광기의 저택 (2판)"),
-    ("22056", None, "해녀", "Sea Divers of Jeju", 2026, 2, 5, 30, 30, None, None, None, "전략게임", None),
-    ("haenyeo-mini", None, "해녀 미니 확장", "Sea Divers of Jeju: Mini Expansion", 2026, 2, 5, 30, 30, None, None, None, "전략게임", "해녀"),
+    ("7212", 205059, "광기의 저택 (2판)", "Mansions of Madness: Second Edition", 2016, 1, 5, 120, 180, 14, 2.70, None, "테마게임", None),
+    ("bgg-256633", 283094, "광기의 저택 (2판): 뱀이 서린 길", "Mansions of Madness: Path of the Serpent", 2019, 1, 5, 120, 180, 14, 3.00, None, "테마게임", "광기의 저택 (2판)"),
+    ("22056", None, "해녀", "Sea Divers of Jeju", 2026, 2, 5, 30, 30, 8, None, None, "전략게임", None),
+    ("haenyeo-mini", 468868, "해녀: 미니 확장", "Sea Divers of Jeju: Mini Expansion", 2026, 2, 5, 20, 40, 9, None, None, "전략게임", "해녀"),
     ("20693", None, "아르낙의 잊혀진 유적: 모험의 궤", "Lost Ruins of Arnak: Adventure Chest", 2025, 1, 4, 30, 120, 12, None, None, "전략게임", "아르낙의 잊혀진 유적"),
-    ("snow-colony", None, "스노우 콜로니", "Snow Colony", None, 2, 5, 30, 60, 6, None, None, "전략게임", None),
-    ("manekine-collection", None, "마네키네 컬렉션", "Manekine Collection", None, 2, 4, None, None, None, None, None, "가족게임", None),
-    ("sharkmageddon", None, "샤크마게돈", "Sharkmageddon", None, 2, 6, 10, 15, 10, None, None, "파티게임", None),
-    ("daughter-not-for-anyone", None, "내 딸은 아무에게도 못줘", "", None, 2, 6, 10, 10, 10, None, None, "파티게임", None),
-    ("astoria-sign", None, "아스토리아의 표징: 명탐정 알피 최후의 사건", "", None, 5, 5, 120, 120, None, None, None, "머더 미스터리", None),
-    ("perfect-party", None, "이세계를 구할 완벽한 파티 입니다만?", "", None, 4, 4, 90, 90, None, None, None, "머더 미스터리", None),
-    ("kyoto-isekai-tour", None, "머더 미스터리 미니: 교토 이세계 투어", "", None, 4, 4, 90, 90, None, None, None, "머더 미스터리", None),
-    ("manager-kim", None, "퇴사하려했을 뿐인데 김부장이 죽은 건에 관하여", "", None, 4, 5, 120, 120, None, None, None, "머더 미스터리", None),
+    ("snow-colony", 447267, "스노우 콜로니", "Snow Colony", 2025, 2, 5, 30, 60, 6, None, None, "전략게임", None),
+    ("manekine-collection", 433462, "마네키네콜렉션", "Manekine Collection", 2024, 2, 4, 30, 30, 8, 1.00, None, "가족게임", None),
+    ("sharkmageddon", 381878, "샤크마게돈", "Sharkmageddon", 2021, 2, 6, 10, 15, 10, 1.00, None, "파티게임", None),
+    ("daughter-not-for-anyone", None, "내 딸은 아무한테나 못 줘", "", 2017, 2, 6, 10, 10, 10, None, None, "파티게임", None),
+    ("astoria-sign", None, "아스토리아의 표징: 명탐정 알피 최후의 사건", "", 2023, 5, 5, 120, 120, 14, None, None, "머더 미스터리", None),
+    ("perfect-party", None, "이세계를 구할 완벽한 파티 입니다만?", "", 2024, 4, 4, 90, 120, 15, None, None, "머더 미스터리", None),
+    ("kyoto-isekai-tour", 419570, "머더 미스터리 미니: 교토 이세계 투어", "", 2022, 4, 4, 90, 90, 15, None, None, "머더 미스터리", None),
+    ("manager-kim", None, "퇴사하려 했을 뿐인데 김부장이 죽은 건에 관하여", "", 2024, 4, 5, 120, 120, 12, None, None, "머더 미스터리", None),
     ("courtesans-loyalists-diplomats", None, "궁신 확장: 충신과 외교관", "Courtisans: Loyalists & Diplomats", 2026, 2, 6, 20, 20, 8, None, None, "가족게임", "궁신"),
     ("bgg-371433", 371433, "테러스케이프", "Terrorscape", 2023, 2, 4, 30, 45, 14, None, None, "테마게임", None),
     ("terrorscape-lethal-immortals", 385271, "테러스케이프: 치명적인 불멸자들", "Terrorscape: Lethal Immortals", 2023, 2, 4, 30, 45, 14, None, None, "테마게임", "테러스케이프"),
@@ -74,7 +74,14 @@ CURATED_GAMES = [
     ("murder-mystery-of-the-dead", None, "머더 미스터리 오브 더 데드", "Murder Mystery of the Dead", 2021, 7, 8, 180, 180, 15, None, None, "머더 미스터리", None),
     ("bgg-416851", 416851, "캐슬 콤보", "Castle Combo", 2024, 2, 5, 10, 25, 10, None, None, "가족게임", None),
     ("castle-combo-oubliette", 448182, "캐슬 콤보: 감옥 밖으로!", "Castle Combo: Out of the Oubliette!", 2025, 2, 5, 10, 25, 10, None, None, "가족게임", "캐슬 콤보"),
-    ("bgg-264797", 264797, "꼬치의 달인", "Kushi Express", 2019, 2, 4, 15, 15, 6, 1.20, None, "가족게임", None),
+    ("bgg-264797", 264797, "꼬치의 달인", "Kushi Express", 2019, 2, 4, 20, 20, 6, 1.20, None, "가족게임", None),
+    ("23039", None, "이 세계에 오신 것을 환영합니다", "", 2026, 4, 4, 130, 130, 15, None, None, "머더 미스터리", None),
+    ("21855", 463441, "플립 7 매운맛 추가!", "Flip 7: With A Vengeance", 2026, 3, 28, 20, 20, 8, None, 6.5, "파티게임", None),
+    ("21360", 440540, "테이크 타임", "Take Time", 2025, 2, 4, 30, 30, 10, 1.25, 7.8, "협력게임", None),
+    ("15953", 368966, "아크 노바: 마린 월드", "Ark Nova: Marine Worlds", 2023, 1, 4, 90, 150, 14, 3.83, 7.9, "전략게임", "아크 노바"),
+    ("14424", 335275, "월링 위치크래프트", "Whirling Witchcraft", 2021, 2, 5, 15, 30, 14, 1.83, 7.0, "가족게임", None),
+    ("9881", 262722, "정령섬: 찢긴 땅", "Spirit Island: Jagged Earth", 2020, 1, 6, 90, 120, 13, 4.52, 6.6, "전략게임", "정령섬"),
+    ("4687", 67877, "블리츠", "Blitz", 2010, 3, 6, 30, 30, 10, 1.04, 6.9, "파티게임", None),
 ]
 
 
@@ -365,7 +372,22 @@ def main() -> int:
     secondary = {g["id"]: g for g in json.loads(SECONDARY.read_text())}
     magical_athlete = dict(secondary["21287"])
     magical_athlete["batch"] = "12월"
+    magical_athlete["weight"] = 1.27
     games.append(magical_athlete)
+
+    # Keep published game IDs and slugs stable for ballots, reviews and rentals.
+    boardlife = json.loads((OUT.parent / "boardlife.json").read_text(encoding="utf-8"))
+    for game in games:
+        source = boardlife.get(game["id"])
+        if not source:
+            continue
+        if "rank" in source:
+            game["rank"] = source["rank"]
+        if "imageUrl" in source:
+            game["boardlifeUrl"] = f"https://boardlife.co.kr/game/{source['id']}"
+            game["imageUrl"] = source["imageUrl"]
+            if "localCover" in source:
+                game["localCover"] = source["localCover"]
 
     # Boardlife has no blurb for most expansions. Naming the base game is more
     # useful than an empty overlay — and it is something we can state for sure.

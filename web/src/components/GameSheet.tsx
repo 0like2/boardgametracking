@@ -50,24 +50,21 @@ export function GameSheet({ game, onClose, initialMode = "menu" }: { game: Game;
       {mode === "menu" && (
         <div className="flex flex-col gap-5">
           {/* --- art + blurb --- */}
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl">
+          <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-panel-2">
             <Image
               src={coverSrc(game)}
               alt={game.nameKr}
               fill
               sizes="(max-width: 640px) 100vw, 480px"
-              className="object-cover"
+              className="object-contain p-3"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-4">
-              <p className="text-xs text-rating">{game.nameEn}</p>
-              {game.summary && (
-                <p className="mt-1 line-clamp-3 text-sm leading-snug text-white">
-                  {game.summary}
-                </p>
-              )}
-            </div>
           </div>
+          {(game.nameEn || game.summary) && (
+            <div className="-mt-2">
+              {game.nameEn && <p className="text-xs font-bold text-accent">{game.nameEn}</p>}
+              {game.summary && <p className="mt-1 line-clamp-3 text-sm leading-snug text-ink-dim">{game.summary}</p>}
+            </div>
+          )}
 
           {/* --- quick stats --- */}
           <div className="grid grid-cols-3 gap-2 text-center">
@@ -83,7 +80,7 @@ export function GameSheet({ game, onClose, initialMode = "menu" }: { game: Game;
             />
             <QuickStat
               icon={<Info size={16} />}
-              value={game.weight != null ? game.weight.toFixed(1) : "—"}
+              value={game.weight != null ? game.weight.toFixed(2) : "—"}
               sub="난이도"
             />
           </div>

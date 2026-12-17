@@ -1,5 +1,6 @@
 "use client";
 
+import { gameKey } from "@/lib/award-tree";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -16,7 +17,6 @@ type Shelf = { reviews: MysteryReview[]; admin: boolean; preview: boolean };
 const chip = "rounded-full border border-ink px-4 py-2 text-sm font-bold aria-pressed:bg-ink aria-pressed:text-white";
 const field = "min-w-0 rounded-2xl border border-ink bg-white p-3 text-base";
 const colors = ["#ffeaa0", "#c3ebdf", "#ffd0b1", "#e1d9fc"];
-const normalize = (s: string) => s.toLowerCase().replace(/[\s:,.?!]/g, "");
 
 async function getShelf() {
   const response = await fetch("/api/mystery-reviews", { cache: "no-store" });
@@ -44,7 +44,7 @@ export function MysteryShelf({ titles, count, initialSlug }: { titles: Title[]; 
   const counts = Array.from({ length: Math.max(...titles.map(g => g.max)) }, (_, i) => i + 1)
     .filter(n => titles.some(g => g.min <= n && g.max >= n));
   const shown = titles.filter(g => (!players || (g.min <= players && players <= g.max))
-    && (!reviewsOnly || reviews.has(g.id)) && normalize(g.name).includes(normalize(query)));
+    && (!reviewsOnly || reviews.has(g.id)) && gameKey(g.name).includes(gameKey(query)));
   if (reviewsOnly) shown.sort((a, b) => reviews.get(b.id)!.updatedAt.localeCompare(reviews.get(a.id)!.updatedAt));
 
   return (

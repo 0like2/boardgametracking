@@ -1,5 +1,6 @@
 "use client";
 
+import { gameKey } from "@/lib/award-tree";
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 
@@ -50,11 +51,11 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
   const [selected, setSelected] = useState<Game | null>(null);
 
   const filtered = useMemo(() => {
-    const q = query.toLowerCase().replace(/\s/g, "");
+    const q = gameKey(query);
 
     const result = games.filter((g) => {
       if (q) {
-        const hay = `${g.nameKr} ${g.nameEn} ${g.designers.join(" ")}`.toLowerCase().replace(/\s/g, "");
+        const hay = gameKey(`${g.nameKr} ${g.nameEn} ${g.designers.join(" ")}`);
         if (!hay.includes(q)) return false;
       }
       if (players != null && FIT_RANK[playerFit(g, players)] < FIT_RANK[fitLevel]) {

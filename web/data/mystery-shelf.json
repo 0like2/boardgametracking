@@ -160,7 +160,7 @@
     "id": "mystery-perfect-party-zero",
     "name": "이세계를 구할 완벽한 파티 입니다만? 제로",
     "english": "",
-    "image": "/covers/perfect-party.jpg",
+    "image": "/covers/20761.webp",
     "source": "https://mmrank.app/map",
     "min": 4,
     "max": 4,
@@ -199,5 +199,9 @@
   {
     "no": 31,
     "id": "murder-mystery-of-the-dead"
+  },
+  {
+    "no": 32,
+    "id": "23039"
   }
 ]

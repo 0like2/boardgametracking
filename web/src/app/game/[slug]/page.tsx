@@ -179,6 +179,7 @@ export default async function GamePage({
                 }
               />
               {game.baseGame && <Row label="확장" value={`「${game.baseGame}」의 확장`} />}
+              {game.imageUrl.includes("boardlife.co.kr/") && <Row label="표지 출처" value="보드라이프 등록 이미지" />}
               <Row label="발매" value={game.year ? `${game.year}년` : "—"} />
               <Row label="분류" value={game.gameType || "—"} />
               <Row label="디자이너" value={game.designers.join(", ") || "—"} />

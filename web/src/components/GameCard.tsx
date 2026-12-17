@@ -53,15 +53,14 @@ export function GameCard({
       } ${locked ? "opacity-45 grayscale" : ""}`}
     >
       {/* --- poster --- */}
-      <div className={`relative w-full overflow-hidden ${full ? "aspect-4/3" : "aspect-square"}`}>
+      <div className={`relative w-full overflow-hidden bg-panel-2 ${full ? "aspect-4/3" : "aspect-square"}`}>
         <Image
           src={coverSrc(game)}
           alt={game.nameKr}
           fill
           sizes={full ? "(max-width: 768px) 100vw, 480px" : "(max-width: 640px) 50vw, 260px"}
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-panel/25 to-transparent" />
 
         <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
           {fit && fit !== "no" && (
@@ -83,17 +82,7 @@ export function GameCard({
           )}
         </div>
 
-        {/* The blurb sits over the art. On the big card it is always visible;
-            on grid tiles the whole poster flips to an info panel on hover. */}
-        {full ? (
-          game.summary && (
-            <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/70 to-transparent px-3 pt-8 pb-2.5 text-sm leading-snug text-white">
-              {game.summary}
-            </p>
-          )
-        ) : (
-          <InfoOverlay game={game} />
-        )}
+        {!full && <InfoOverlay game={game} />}
       </div>
 
       {/* --- body --- */}
@@ -120,6 +109,9 @@ export function GameCard({
           </p>
         </div>
 
+        {full && game.summary && (
+          <p className="text-sm leading-6 text-ink-dim">{game.summary}</p>
+        )}
         <div className={`flex flex-col ${full ? "gap-2" : "gap-1.5"}`}>
           <Gauge
             label="난이도"

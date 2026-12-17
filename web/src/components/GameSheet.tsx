@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  BookOpen,
   CalendarPlus,
   ChevronRight,
   Clock,
@@ -27,16 +28,15 @@ import { PlayLogger } from "./PlayLogger";
 import { RequestForm } from "./RequestForm";
 import { Sheet } from "./Sheet";
 
-type Mode = "menu" | "rental" | "meetup" | "play";
+type Mode = "menu" | "meetup" | "play";
 
-export function GameSheet({ game, onClose }: { game: Game; onClose: () => void }) {
-  const [mode, setMode] = useState<Mode>("menu");
+export function GameSheet({ game, onClose, initialMode = "menu" }: { game: Game; onClose: () => void; initialMode?: Mode }) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const { playCount, loaded } = usePlays();
   const count = playCount(game.id);
 
   const titles: Record<Mode, string> = {
     menu: game.nameKr,
-    rental: `${game.nameKr} 대여 예약`,
     meetup: `${game.nameKr} 모임 열어주세요`,
     play: `${game.nameKr} 플레이 기록`,
   };
@@ -62,7 +62,7 @@ export function GameSheet({ game, onClose }: { game: Game; onClose: () => void }
             <div className="absolute inset-x-0 bottom-0 p-4">
               <p className="text-xs text-rating">{game.nameEn}</p>
               {game.summary && (
-                <p className="mt-1 line-clamp-3 text-sm leading-snug text-ink">
+                <p className="mt-1 line-clamp-3 text-sm leading-snug text-white">
                   {game.summary}
                 </p>
               )}
@@ -90,13 +90,14 @@ export function GameSheet({ game, onClose }: { game: Game; onClose: () => void }
 
           {/* --- actions --- */}
           <div className="flex flex-col gap-2">
-            <ActionButton
-              onClick={() => setMode("rental")}
-              icon={<PackageOpen size={18} />}
-              label="대여 예약"
-              hint="이 게임을 빌리고 싶어요"
-              tone="weight"
-            />
+            {game.gameType === "머더 미스터리" && (
+              <Link href={`/mystery?game=${game.slug}`} className="flex items-center gap-2 rounded-xl border border-ink bg-[#e3dafa] px-4 py-3 font-bold">
+                <BookOpen size={18}/> 머미 서재에서 리뷰 보기
+              </Link>
+            )}
+            <Link href={`/rentals?game=${game.slug}`} className="flex items-center gap-3 rounded-xl border border-ink bg-rating px-4 py-3 font-bold">
+              <PackageOpen size={18}/> 대여 일정 확인하고 신청하기 <ChevronRight className="ml-auto" size={16} />
+            </Link>
             <ActionButton
               onClick={() => setMode("meetup")}
               icon={<CalendarPlus size={18} />}
@@ -139,25 +140,6 @@ export function GameSheet({ game, onClose }: { game: Game; onClose: () => void }
             </Link>
           </div>
         </div>
-      )}
-
-      {mode === "rental" && (
-        <RequestForm
-          type="rental"
-          hidden={{ gameName: game.nameKr, gameSlug: game.slug }}
-          submitLabel="대여 예약 보내기"
-          successText="확인 후 연락드릴게요."
-          fields={[
-            { name: "pickupDate", label: "대여 희망일", type: "date", half: true },
-            { name: "returnDate", label: "반납 예정일", type: "date", half: true },
-            {
-              name: "note",
-              label: "메모",
-              type: "textarea",
-              placeholder: "수령 방법, 함께 빌리고 싶은 게임 등",
-            },
-          ]}
-        />
       )}
 
       {mode === "meetup" && (
@@ -211,12 +193,10 @@ function ActionButton({
   icon: React.ReactNode;
   label: string;
   hint: string;
-  tone?: "weight" | "accent";
+  tone?: "accent";
 }) {
   const toneClass =
-    tone === "weight"
-      ? "bg-weight text-black hover:opacity-90"
-      : tone === "accent"
+    tone === "accent"
         ? "bg-accent text-white hover:opacity-90"
         : "border border-line bg-panel text-ink hover:bg-panel-2";
 

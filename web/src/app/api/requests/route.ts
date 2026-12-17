@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
+import { gamesBySlug } from "@/lib/games";
 import { type AppRequest, notify } from "@/lib/notify";
+import { validRentalDates } from "@/lib/rental";
+import { SOCIAL } from "@/lib/site";
 import { serverSupabase } from "@/lib/supabase";
 
 export const runtime = "nodejs";
@@ -30,22 +33,24 @@ function str(v: unknown): string {
   return typeof v === "string" ? v.trim().slice(0, MAX_FIELD) : "";
 }
 
-function parse(body: Record<string, unknown>): AppRequest | null {
+function parse(body: Record<string, unknown>): Exclude<AppRequest, { type: "space" }> | null {
   const name = str(body.name);
   const contact = str(body.contact);
   if (!name || !contact) return null;
 
   if (body.type === "rental") {
-    const gameName = str(body.gameName);
-    if (!gameName) return null;
+    const game = gamesBySlug.get(str(body.gameSlug));
+    const pickupDate = str(body.pickupDate);
+    const returnDate = str(body.returnDate);
+    if (!game || !validRentalDates(pickupDate, returnDate)) return null;
     return {
       type: "rental",
       name,
       contact,
-      gameName,
-      gameSlug: str(body.gameSlug),
-      pickupDate: str(body.pickupDate),
-      returnDate: str(body.returnDate),
+      gameName: game.nameKr,
+      gameSlug: game.slug,
+      pickupDate,
+      returnDate,
       note: str(body.note),
     };
   }
@@ -65,6 +70,7 @@ function parse(body: Record<string, unknown>): AppRequest | null {
 }
 
 export async function POST(request: Request) {
+  if (!SOCIAL) return new NextResponse(null, { status: 404 });
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
 
@@ -105,11 +111,28 @@ export async function POST(request: Request) {
       { status: 503 },
     );
   }
+  if (req.type === "rental") {
+    const { data, error } = await supabase.from("requests").select("id")
+      .eq("type", "rental").eq("status", "approved").eq("rental_game_slug", req.gameSlug)
+      .lte("rental_start", req.returnDate).gte("rental_end", req.pickupDate).limit(1);
+    if (error) return NextResponse.json({ error: "대여 일정을 확인할 수 없어요. 잠시 후 다시 시도해주세요." }, { status: 503 });
+    if (data?.length) return NextResponse.json({ error: "이미 확정된 대여 일정과 겹쳐요. 다른 날짜를 선택해주세요." }, { status: 409 });
+  }
+  const payload = req.type === "rental"
+    ? {
+        type: req.type,
+        gameName: req.gameName,
+        gameSlug: req.gameSlug,
+        pickupDate: req.pickupDate,
+        returnDate: req.returnDate,
+        note: req.note,
+      }
+    : { type: req.type, days: req.days, games: req.games };
   const { error } = await supabase.from("requests").insert({
     type: req.type,
     name: req.name,
     contact: req.contact,
-    payload: req,
+    payload,
   });
   if (error) {
     console.error("[requests] supabase insert failed:", error.code ?? "unknown");

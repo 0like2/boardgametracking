@@ -44,11 +44,11 @@ export function usePlays() {
 
   useEffect(() => {
     const sync = () => setPlays(read());
-    sync();
-    setLoaded(true);
+    const initial = requestAnimationFrame(() => { sync(); setLoaded(true); });
     window.addEventListener("boardgame:plays", sync);
     window.addEventListener("storage", sync);
     return () => {
+      cancelAnimationFrame(initial);
       window.removeEventListener("boardgame:plays", sync);
       window.removeEventListener("storage", sync);
     };

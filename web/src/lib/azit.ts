@@ -59,7 +59,7 @@ export const STATUS_CLASS: Record<BookingStatus, string> = {
   pending: "bg-weight/15 text-weight",
   approved: "bg-accent/15 text-accent",
   declined: "bg-panel-2 text-ink-dim line-through",
-  done: "bg-rating/15 text-rating",
+  done: "bg-rating/40 text-ink",
 };
 
 const KST_MS = 9 * 60 * 60 * 1000;

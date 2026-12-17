@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Loader2, RefreshCw } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Loader2, RefreshCw, Sparkles } from "lucide-react";
 
 import { addDays, blockedIntervals, bookingNightRequirements, kstDate, overlaps, STATUS_CLASS, STATUS_LABEL, toKstIso, validateBooking, type AvailabilityBooking, type BookingInput } from "@/lib/azit";
 import { browserSupabase } from "@/lib/supabase-browser";
@@ -23,6 +23,7 @@ export function AzitBooking({ initialNow }: { initialNow: string }) {
   const [partySize, setPartySize] = useState(4);
   const [monthlyPassCount, setMonthlyPassCount] = useState(1);
   const [schedule, setSchedule] = useState<Schedule | null>(null);
+  const [pendingOnly, setPendingOnly] = useState(false);
   const [live, setLive] = useState(false);
   const [revision, setRevision] = useState(0);
   const [sending, setSending] = useState(false);
@@ -43,6 +44,11 @@ export function AzitBooking({ initialNow }: { initialNow: string }) {
   const validRange = Number.isFinite(duration) && duration > 0 && duration <= 86_400_000;
   const night = validRange ? bookingNightRequirements(startAt, endAt) : { needsNightNotice: false, needsHost: false };
   const active = bookings.filter((b) => b.status === "pending" || b.status === "approved");
+  const future = active
+    .filter((b) => Date.parse(b.end_at) > Date.parse(schedule?.updatedAt || initialNow))
+    .sort((a, b) => Date.parse(a.start_at) - Date.parse(b.start_at));
+  const pending = future.filter((b) => b.status === "pending");
+  const upcoming = (pendingOnly ? pending : future).slice(0, 4);
   const dailyBookings = active.filter((b) => overlaps(b.start_at, b.end_at, toKstIso(date, "00:00"), toKstIso(addDays(date, 1), "00:00"))).sort((a, b) => Date.parse(a.start_at) - Date.parse(b.start_at));
   const blocked = blockedIntervals(date);
   const conflict = validRange && active.some((b) => overlaps(startAt, endAt, b.start_at, b.end_at));
@@ -157,8 +163,35 @@ export function AzitBooking({ initialNow }: { initialNow: string }) {
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div><p className="text-xs font-bold text-accent">시간이 맞으면, 모여요</p><h2 className="mt-2 text-2xl font-black">시간표 & 공간 예약</h2></div>
+      <section aria-labelledby="upcoming-title" className="mb-6 overflow-hidden rounded-3xl border border-line bg-panel shadow-[4px_4px_0_var(--line)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-rating/45 px-4 py-3 sm:px-5">
+          <div>
+            <p className="flex items-center gap-1.5 text-xs font-black text-ink"><Sparkles size={14} /> 달력에 표시된 기간 · 가까운 4건</p>
+            <h2 id="upcoming-title" className="mt-0.5 font-black">다가오는 예약</h2>
+          </div>
+          <button type="button" aria-pressed={pendingOnly} onClick={() => setPendingOnly(!pendingOnly)} disabled={!ready}
+            className="rounded-full border border-ink bg-panel px-4 py-2 text-sm font-bold aria-pressed:bg-ink aria-pressed:text-white disabled:opacity-60">
+            승인 대기만 보기{ready && ` · ${pending.length}건`}
+          </button>
+        </div>
+        <div aria-live="polite" className="grid gap-2 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-4">
+          {schedule?.from === from && schedule.error ? (
+            <p role="alert" className="col-span-full rounded-2xl border border-weight/30 bg-weight/10 px-4 py-4 text-sm text-weight">다가오는 예약을 불러오지 못했어요. 아래 새로고침을 눌러 다시 확인해 주세요.</p>
+          ) : !ready ? (
+            <p className="col-span-full flex items-center gap-2 rounded-2xl bg-bg px-4 py-4 text-sm text-ink-dim"><Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> 최신 예약을 확인하고 있어요…</p>
+          ) : upcoming.length === 0 ? (
+            <p className="col-span-full rounded-2xl bg-bg px-4 py-4 text-sm text-ink-dim">{pendingOnly ? "이 기간에 승인을 기다리는 예약이 없어요." : "이 기간에 예정된 예약이 없어요. 원하는 시간을 골라보세요!"}</p>
+          ) : upcoming.map((booking) => (
+            <button key={booking.id} type="button" onClick={() => selectDate(kstDate(new Date(booking.start_at)))} className="rounded-2xl border border-line bg-bg px-4 py-3 text-left transition-transform hover:-translate-y-0.5">
+              <span className={`text-[11px] font-black ${booking.status === "pending" ? "text-weight" : "text-accent"}`}>{booking.status === "pending" ? "승인 대기" : STATUS_LABEL[booking.status]}</span>
+              <span className="mt-1 block text-sm font-black">{dayFormat.format(new Date(booking.start_at))}</span>
+              <span className="mt-1 block text-xs text-ink-dim tnum">{timeFormat.format(new Date(booking.start_at))}–{kstDate(new Date(booking.start_at)) !== kstDate(new Date(booking.end_at)) && "다음 날 "}{timeFormat.format(new Date(booking.end_at))}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <div id="booking" className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div><p className="text-xs font-bold text-accent">시간이 맞으면, 모여요</p><h2 className="mt-2 text-2xl font-black">시간 고르고 예약하기</h2></div>
         <p className="flex items-center gap-1.5 text-xs text-ink-dim"><Clock3 size={13} /> 모든 시간은 한국 시간 기준</p>
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[1.15fr_1fr]">
@@ -177,7 +210,7 @@ export function AzitBooking({ initialNow }: { initialNow: string }) {
               const value = addDays(from, i);
               const dayBookings = active.filter((b) => overlaps(b.start_at, b.end_at, toKstIso(value, "00:00"), toKstIso(addDays(value, 1), "00:00")));
               const unavailable = value < today || value > maxDate;
-              return <button key={value} type="button" disabled={unavailable} aria-pressed={date === value} aria-label={`${dayFormat.format(new Date(toKstIso(value, "12:00")))}${dayBookings.length ? `, 예약 ${dayBookings.length}건` : ""}`} onClick={() => selectDate(value)} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors disabled:opacity-25 sm:min-h-14 ${date === value ? "bg-accent font-bold text-bg" : value.slice(0, 7) !== date.slice(0, 7) ? "text-ink-dim hover:bg-panel-2" : "hover:bg-panel-2"}`}>
+              return <button key={value} type="button" disabled={unavailable} aria-pressed={date === value} aria-label={`${dayFormat.format(new Date(toKstIso(value, "12:00")))}${dayBookings.length ? `, 예약 ${dayBookings.length}건` : ""}`} onClick={() => selectDate(value)} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors disabled:opacity-25 sm:min-h-14 ${date === value ? "bg-accent font-bold text-white" : value.slice(0, 7) !== date.slice(0, 7) ? "text-ink-dim hover:bg-panel-2" : "hover:bg-panel-2"}`}>
                 <span className={value === today && date !== value ? "font-bold text-accent" : ""}>{Number(value.slice(-2))}</span>
                 <span className="flex h-1 gap-1" aria-hidden>{dayBookings.some((b) => b.status === "pending") && <span className={`size-1 rounded-full ${date === value ? "bg-bg" : "bg-weight"}`} />}{dayBookings.some((b) => b.status === "approved") && <span className={`size-1 rounded-full ${date === value ? "bg-bg" : "bg-accent"}`} />}</span>
               </button>;
@@ -273,7 +306,7 @@ export function AzitBooking({ initialNow }: { initialNow: string }) {
                 <p className="mt-2 text-xs leading-5 text-ink-dim">월 이용권은 1인 15,000원입니다. 이용권 구매·최종 금액·결제 방법은 운영자에게 확인해 주세요.</p>
               </div>
               {error && <p role="alert" className="rounded-xl bg-weight/10 p-3 text-sm text-weight">{error}</p>}
-              <button type="submit" disabled={sending || !ready || closed || conflict || !validRange} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5 font-bold text-bg hover:opacity-90 disabled:opacity-40">{sending ? <Loader2 size={17} className="animate-spin motion-reduce:animate-none" /> : <ArrowRight size={17} />}{sending ? "예약 접수 중…" : "예약 신청하기"}</button>
+              <button type="submit" disabled={sending || !ready || closed || conflict || !validRange} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5 font-bold text-white hover:opacity-90 disabled:opacity-40">{sending ? <Loader2 size={17} className="animate-spin motion-reduce:animate-none" /> : <ArrowRight size={17} />}{sending ? "예약 접수 중…" : "예약 신청하기"}</button>
               <p className="text-center text-[11px] leading-5 text-ink-dim">{!ready ? "최신 시간표를 불러온 뒤 신청할 수 있어요." : "온라인 결제 없이 신청만 접수합니다. 연락처는 운영자만 확인해요."}</p>
             </form>
           )}

@@ -26,7 +26,7 @@ export function AuthButton({ next = "/ranking" }: { next?: string }) {
     try {
       supabase = browserSupabase();
     } catch {
-      setReady(true); // Supabase not configured — render nothing.
+      // The unconfigured client has no login control.
       return;
     }
 
@@ -80,6 +80,8 @@ export function AuthButton({ next = "/ranking" }: { next?: string }) {
     router.refresh();
     setBusy(false);
   }
+
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return null;
 
   // Reserve the slot so the header does not jump once the session resolves.
   if (!ready) return <span className="w-16" aria-hidden />;

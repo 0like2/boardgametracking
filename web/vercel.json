@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "git log -1 --format=%s | grep -Fq '[seoyamo-only]' && { [ \"$VERCEL_PROJECT_NAME\" = boardgame-collection-b ] || [ \"$NEXT_PUBLIC_COLLECTION\" = b ]; }"
+}

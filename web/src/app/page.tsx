@@ -1,36 +1,23 @@
-import { GameBrowser } from "@/components/GameBrowser";
-import { allGameTypes, games, materialCount } from "@/lib/games";
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowUpRight, CalendarDays, PackageOpen, Search, MessagesSquare } from "lucide-react";
 import { SOCIAL } from "@/lib/site";
+import { Awards } from "@/components/Awards";
+import { awardCandidates } from "@/lib/award-candidates";
+import { Magazine } from "@/components/Magazine";
+import GamesPage from "./games/page";
 
 export default function Home() {
-  const withMaterials = games.filter((g) => materialCount(g) > 0).length;
-
+  if (!SOCIAL) return <GamesPage />;
   return (
-    <>
-      {SOCIAL && (
-        <div className="mx-auto max-w-6xl px-4 pt-5">
-          <Link href="/azit" className="flex items-center gap-3 rounded-2xl border border-accent/25 bg-accent/5 px-4 py-4 transition-colors hover:bg-accent/10 sm:px-5">
-            <CalendarDays size={24} className="shrink-0 text-accent" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold">보드게임 아지트가 열렸어요</span>
-              <span className="mt-1 block text-xs leading-5 text-ink-dim">분당 수내 · 시간표 확인부터 공간 예약까지</span>
-            </span>
-            <ArrowUpRight size={20} className="shrink-0 text-accent" />
-          </Link>
-        </div>
-      )}
-      <section className="border-b border-line bg-panel/40">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-6 gap-y-1 px-4 py-6">
-          <h1 className="text-2xl font-black">소장 보드게임</h1>
-          <p className="text-sm text-ink-dim tnum">
-            {games.length}종 · 자료 있는 게임 {withMaterials}종
-          </p>
-        </div>
+    <div className="wrap">
+      <Awards candidates={awardCandidates} home />
+      <Magazine />
+      <section className="home-actions" aria-label="모임 활동">
+        <Link href="/mystery"><Search />머미 서재 · 리뷰<ArrowUpRight/></Link>
+        <Link href="/rentals"><PackageOpen />게임 대여<ArrowUpRight/></Link>
+        <Link href="/azit"><CalendarDays />참깨하우스 예약<ArrowUpRight/></Link>
+        <Link href="/awards#wall"><MessagesSquare />연말 한마디<ArrowUpRight/></Link>
       </section>
-
-      <GameBrowser games={games} gameTypes={allGameTypes()} />
-    </>
+    </div>
   );
 }

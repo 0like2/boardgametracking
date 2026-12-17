@@ -180,8 +180,9 @@ export function AzitAdmin() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black">아지트 예약 관리</h1>
-          <p className="mt-1.5 text-sm text-ink-dim">신청 내용을 확인하고 이용 조건을 점검해 주세요.</p>
+          <p className="text-xs font-black text-accent">참깨하우스 운영자</p>
+          <h1 className="mt-1 text-3xl font-black tracking-tight">예약 관리</h1>
+          <p className="mt-1.5 text-sm text-ink-dim">대기 예약부터 확인하고 이용 조건을 점검해 주세요.</p>
         </div>
         <button
           type="button"
@@ -219,15 +220,15 @@ export function AzitAdmin() {
       </div>
 
       {loading && bookings.length === 0 ? (
-        <p className="mt-5 rounded-2xl border border-line bg-panel px-4 py-12 text-center text-sm text-ink-faint">
+        <p className="mt-5 rounded-3xl border border-line bg-panel px-4 py-12 text-center text-sm text-ink-faint">
           예약을 불러오는 중입니다…
         </p>
       ) : stale && bookings.length === 0 ? (
-        <p className="mt-5 rounded-2xl border border-weight/30 bg-weight/10 px-4 py-12 text-center text-sm text-weight">
+        <p className="mt-5 rounded-3xl border border-weight/30 bg-weight/10 px-4 py-12 text-center text-sm text-weight">
           예약 정보를 불러올 수 없습니다. 새로고침해 주세요.
         </p>
       ) : visible.length === 0 ? (
-        <p className="mt-5 rounded-2xl border border-line bg-panel px-4 py-12 text-center text-sm text-ink-faint">
+        <p className="mt-5 rounded-3xl border border-line bg-panel px-4 py-12 text-center text-sm text-ink-faint">
           해당하는 예약이 없습니다.
         </p>
       ) : (
@@ -276,7 +277,7 @@ function BookingCard({
   const dayCost = Math.max(0, booking.party_size - booking.monthly_pass_count) * 5_000;
 
   return (
-    <li className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+    <li className="rounded-3xl border border-line bg-panel p-4 shadow-[3px_3px_0_var(--line)] sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -366,7 +367,7 @@ function BookingCard({
                 type="button"
                 disabled={disabled}
                 onClick={() => void onUpdate(booking, { status: "done" })}
-                className="rounded-xl border border-rating/40 px-4 py-2 text-sm font-bold text-rating transition-colors hover:bg-rating/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rating disabled:opacity-40"
+                className="rounded-xl border border-line px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-rating/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rating disabled:opacity-40"
               >
                 이용 완료
               </button>

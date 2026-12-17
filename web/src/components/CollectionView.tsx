@@ -36,7 +36,7 @@ export function CollectionView({ games }: { games: Game[] }) {
         <div className="mb-2 flex items-baseline justify-between">
           <span className="text-sm text-ink-dim">수집률</span>
           <span className="text-sm tnum">
-            <strong className="text-xl text-rating">{unlocked.length}</strong>
+            <strong className="text-xl text-accent">{unlocked.length}</strong>
             <span className="text-ink-faint"> / {games.length} · {pct}%</span>
           </span>
         </div>
@@ -55,7 +55,7 @@ export function CollectionView({ games }: { games: Game[] }) {
       {unlocked.length === 0 ? (
         <p className="py-12 text-center text-ink-faint">
           아직 기록한 게임이 없습니다.{" "}
-          <Link href="/" className="text-accent underline">
+          <Link href="/games" className="text-accent underline">
             목록에서 게임을 골라
           </Link>{" "}
           첫 카드를 얻어보세요.

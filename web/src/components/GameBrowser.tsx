@@ -4,10 +4,11 @@ import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 
 import { type Game, type PlayerFit, materialCount, playerFit } from "@/lib/games";
+import { SOCIAL } from "@/lib/site";
 import { GameCard } from "./GameCard";
 import { GameSheet } from "./GameSheet";
 
-type Sort = "name" | "weight" | "weightDesc" | "rating" | "year";
+type Sort = "name" | "added" | "weight" | "weightDesc" | "rating" | "year";
 
 const WEIGHT_BANDS = [
   { key: "light", label: "입문 ~2.0", min: 0, max: 2 },
@@ -49,11 +50,11 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
   const [selected, setSelected] = useState<Game | null>(null);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.toLowerCase().replace(/\s/g, "");
 
     const result = games.filter((g) => {
       if (q) {
-        const hay = `${g.nameKr} ${g.nameEn} ${g.designers.join(" ")}`.toLowerCase();
+        const hay = `${g.nameKr} ${g.nameEn} ${g.designers.join(" ")}`.toLowerCase().replace(/\s/g, "");
         if (!hay.includes(q)) return false;
       }
       if (players != null && FIT_RANK[playerFit(g, players)] < FIT_RANK[fitLevel]) {
@@ -95,6 +96,8 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
           return (b.weight ?? -1) - (a.weight ?? -1) || byName(a, b);
         case "rating":
           return (b.rating ?? -1) - (a.rating ?? -1) || byName(a, b);
+        case "added":
+          return parseInt(b.batch, 10) - parseInt(a.batch, 10) || byName(a, b);
         case "year":
           return (b.year ?? 0) - (a.year ?? 0) || byName(a, b);
         default:
@@ -146,8 +149,8 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="게임 이름 또는 디자이너 검색"
-          className="w-full rounded-xl border border-line bg-panel py-3 pr-4 pl-11 text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
+          aria-label="게임 이름 또는 디자이너 검색" placeholder="게임 이름 또는 디자이너 검색"
+          className="w-full rounded-2xl border-2 border-ink bg-panel py-3.5 pr-4 pl-11 text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
         />
       </div>
 
@@ -241,7 +244,7 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
         )}
 
         <select
-          value={sort}
+          aria-label="게임 정렬" value={sort}
           onChange={(e) => setSort(e.target.value as Sort)}
           className="ml-auto rounded-lg border border-line bg-panel px-3 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
         >
@@ -249,7 +252,8 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
           <option value="weight">난이도 낮은순</option>
           <option value="weightDesc">난이도 높은순</option>
           <option value="rating">평점순</option>
-          <option value="year">최신순</option>
+          {SOCIAL && <option value="added">최근 등록월순</option>}
+          <option value="year">발매 연도순</option>
         </select>
       </div>
 
@@ -264,7 +268,8 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
             <GameCard
               key={g.id}
               game={g}
-              onClick={() => setSelected(g)}
+              onClick={SOCIAL ? () => setSelected(g) : undefined}
+              href={SOCIAL ? undefined : `/game/${g.slug}`}
               fit={players != null ? playerFit(g, players) : undefined}
             />
           ))}
@@ -308,9 +313,9 @@ function Chip({
   return (
     <button
       onClick={onClick}
-      title={title}
-      className={`shrink-0 rounded-full px-3 py-1.5 text-xs whitespace-nowrap transition-colors ${
-        active ? on : "bg-panel text-ink-dim hover:bg-panel-2 hover:text-ink"
+      aria-pressed={active} title={title}
+      className={`shrink-0 rounded-full px-3 py-2 text-sm whitespace-nowrap transition-colors ${
+        active ? on : "border border-line bg-panel text-ink-dim hover:bg-panel-2 hover:text-ink"
       }`}
     >
       {children}

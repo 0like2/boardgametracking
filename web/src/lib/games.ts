@@ -59,6 +59,10 @@ export type Game = {
   weight: number | null;
   rating: number | null;
   gameType: string;
+  mysteryNo?: number;
+  mysterySeries?: string;
+  mysteryGroupId?: string;
+  localCover?: string;
   categories: string[];
   mechanics: string[];
   designers: string[];
@@ -88,7 +92,7 @@ export const games: Game[] = (rawGames as unknown as Omit<Game, "materials">[]).
 export const gamesBySlug = new Map(games.map((g) => [g.slug, g]));
 
 export function coverSrc(game: Game): string {
-  return `/covers/${game.id}.jpg`;
+  return game.localCover ?? `/covers/${game.id}.jpg`;
 }
 
 /** BGG weight is 1..5; render it as a 0..100 gauge. */

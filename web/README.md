@@ -1,6 +1,20 @@
-# 보드게임 컬렉션
+# 서야모 보드게임 모임
 
-소장 보드게임 122종 목록 · 자료실 · 대여 예약 / 모임 요청 · 플레이 카드 수집.
+홈에서 크리스마스 투표와 카드뉴스를 소개합니다. 소장 머더 미스터리와 후기는 `/mystery`, 게임과 자료는 `/games`, 카드뉴스는 `/magazine`, 대여 신청은 `/rentals`, 참깨하우스 예약과 이용 안내는 `/azit`에서 제공합니다.
+
+## 개편본 운영 준비
+
+기존 DB에서는 `public.requests`와 `public.space_admins`를 확인한 뒤 신규 스크립트 `supabase/rentals.sql`, `supabase/awards.sql`, `supabase/mystery-reviews.sql`을 적용합니다. 새 프로젝트에서는 먼저 아래의 스키마와 참깨하우스 설정이 필요합니다. 운영 변경 전에 백업과 스테이징 검증을 권장합니다.
+
+- 대여는 신청 후 운영자가 `/rentals/admin`에서 승인하거나 거절하고 반납을 처리합니다. 확정 기간에는 반납일도 포함합니다. 같은 게임의 확정 일정이 중복되면 DB가 승인을 거절합니다.
+- `/awards`에서 올해의 보드게임, 올해의 머더 미스터리, 내년에 해보고 싶은 게임을 각각 뽑습니다. 같은 브라우저 쿠키로 부문별 한 표와 전체 공개 글 한 개를 수정할 수 있습니다. 쿠키 삭제나 다른 기기 사용에 따른 중복 참여는 막지 않습니다. 관리자만 글을 숨길 수 있습니다.
+- 기본 후보 외에는 BGDB 외부 검색과 제목 직접 입력을 이용할 수 있습니다. 검색 한도에 도달하거나 응답이 없으면 직접 입력한 이름표가 선물로 표시됩니다.
+- 투표가 반영되면 홈과 투표 화면에 해당 상자가 걸립니다. 같은 게임의 득표수는 묶어 표시합니다. 내 표는 노란색 리본으로 표시하며 참가자의 신원은 트리에 표시하지 않습니다.
+- `/mystery`에는 `data/mystery-shelf.json`의 소장 순서로 28개를 표시합니다. 운명의 세 여신은 서재와 머미 투표에서 한 묶음이고, 개별 작품 상세와 리뷰는 30종입니다. `space_admins` 운영자가 작품당 별점 하나와 공개 글 하나를 작성·수정·삭제합니다. 테스트 미리보기는 개발 모드, 로컬 호스트, `AWARDS_PREVIEW=1`, `SUPABASE_SERVICE_ROLE_KEY=local-fixture`가 모두 맞을 때만 메모리를 씁니다.
+- 개발 환경에서만 `AWARDS_PREVIEW=1`로 켜면 투표와 글이 메모리에 저장됩니다. 이 값은 예약이나 대여 DB에는 영향을 주지 않습니다. 테스트할 때 별도 DB를 사용하고 실제 알림 웹후크를 비워 두세요.
+- 이번 개편에 사용한 매거진 표지와 게임 상자의 재게시 권한은 공개 전 확인이 필요합니다.
+
+검증은 Node 24에서 `node --experimental-strip-types --test tests/*.test.ts tests/*.test.mjs`, `npm run lint`, `npx tsc --noEmit`, `npm run build`로 합니다.
 
 Next.js 16 + Tailwind 4 + Supabase. PWA로 홈화면에 설치할 수 있습니다.
 
@@ -98,13 +112,11 @@ HTML만 읽으므로 네트워크 없이 다시 돌릴 수 있습니다.
 ```bash
 cd ..
 source venv/bin/activate
-python export_web_data.py    # -> web/data/games.json (122종)
+python export_web_data.py    # -> web/data/games.json
 python build_materials.py    # -> web/public/materials/ + web/data/materials.json
 ```
 
-새 게임을 추가하려면 `output/2026-07-05/게임목록_3월_5월_7월.xlsx`에 행을 넣고
-해당 보드라이프 페이지를 `cache/boardlife/bl_<id>.html`로 저장한 뒤 위 스크립트를
-다시 돌립니다. 커버 이미지는 `cache/images/bl_<id>.jpg`에서 가져옵니다.
+원본 엑셀은 그대로 두고 `export_web_data.py`의 추가 목록(`CURATED_GAMES`)과 판매 목록(`SOLD_IDS`)을 반영해 재생성합니다. 표지는 `web/public/covers/<id>.jpg`에 둡니다. 야단법석 달리기는 두 번째 목록의 기존 게임 정보를 재사용합니다.
 
 새 자료를 붙이려면 `build_materials.py`의 `MAP`에
 `(게임 한글명, 종류, 라벨, 파일명)` 한 줄을 추가하세요. 2.5MB가 넘는 PDF는
@@ -132,3 +144,7 @@ python make_insta.py posts/example.yaml    # -> output/instagram/example/*.png
 - `src/lib/collection.ts` — 플레이 기록. 계정이 없으므로 localStorage에 저장하고,
   기록한 게임의 카드가 「내 카드」에서 열립니다
 - `src/app/api/requests/route.ts` — 신청 접수. 허니팟 + IP당 10분 5건 제한
+
+## 서야모 단독 배포
+
+두 Vercel 프로젝트가 같은 저장소를 사용합니다. 서야모만 배포할 때 커밋 제목에 `[seoyamo-only]`를 넣으면 `vercel.json`의 빌드 조건이 두 번째 컬렉션을 건너뜁니다. 공통 업데이트는 표시 없이 배포합니다.

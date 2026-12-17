@@ -7,14 +7,14 @@ import { SITE_TITLE, SOCIAL } from "@/lib/site";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE_TITLE,
-    short_name: "보드게임",
+    short_name: SOCIAL ? "서야모" : "보드게임",
     description: SOCIAL
       ? "소장 보드게임 목록 · 자료실 · 대여 및 모임 신청"
       : "소장 보드게임 목록 · 자료실",
     start_url: "/",
     display: "standalone",
-    background_color: "#0e0f11",
-    theme_color: "#0e0f11",
+    background_color: "#fffaf0",
+    theme_color: "#fffaf0",
     orientation: "portrait",
     lang: "ko",
     icons: [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],

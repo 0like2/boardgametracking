@@ -23,6 +23,59 @@ MASTER = ROOT / "output/2026-07-05/게임목록_3월_5월_7월.xlsx"
 CACHE = ROOT / "cache/boardlife"
 CARDS = ROOT / "output/2026-07-05/images/cards"
 OUT = ROOT / "web/data/games.json"
+SECONDARY = ROOT / "web/data/games.b.json"
+
+# These games were sold after the source spreadsheet was made. Keeping the
+# exclusions here prevents a later offline rebuild from putting them back.
+SOLD_IDS = {
+    "13588", "7180", "5222", "15778", "3508", "16895", "21216",
+    "17156", "17279", "17173", "17290",
+}
+
+# Not in the owner's revised mystery list. These are not recorded as sales.
+UNLISTED_IDS = {"15001", "17119"}
+MYSTERY_SHELF = ROOT / "web/data/mystery-shelf.json"
+
+# Purchases after the spreadsheet's last batch. Blank values are intentional
+# where neither the owner's rulebooks nor a reliable public listing had data.
+CURATED_GAMES = [
+    ("20722", 430533, "포르마지오", "Formaggio", 2025, 1, 4, 30, 45, 14, 2.40, None, "전략게임", None),
+    ("bgg-411033", 411033, "와인 셀러", "Wine Cellar", 2025, 1, 8, 20, 20, 10, 1.63, None, "가족게임", None),
+    ("bgg-469383", 469383, "그린우드", "Greenwood", 2026, 1, 4, 40, 160, None, 3.30, None, "전략게임", None),
+    ("bgg-357873", 357873, "올드 킹스 크라운", "The Old King's Crown", 2025, 1, 4, 60, 120, None, 3.72, None, "전략게임", None),
+    ("bgg-284378", 284378, "칸반 EV", "Kanban EV", 2020, 1, 4, 60, 180, 14, 4.30, None, "전략게임", None),
+    ("18671", 375459, "스피크이지", "Speakeasy", 2025, 1, 4, 90, 180, 14, 4.30, None, "전략게임", None),
+    ("17477", 365137, "정령섬: 자연의 화신", "Spirit Island: Nature Incarnate", 2023, 1, 6, 90, 180, 14, 4.46, None, "전략게임", "정령섬"),
+    ("17475", 356510, "정령섬: 깃털과 화염", "Spirit Island: Feather & Flame", 2022, 1, 4, 90, 120, 14, None, None, "전략게임", "정령섬"),
+    ("white-castle-trade", None, "백로성: 교역", "The White Castle: Trade", 2026, 1, 4, 80, 80, None, None, None, "전략게임", "백로성"),
+    ("22216", None, "아브라카 후?", "Abraca Who?", 2026, 3, 6, 15, 15, 8, None, None, "가족게임", None),
+    ("7212", 205059, "광기의 저택 (2판)", "Mansions of Madness: Second Edition", 2016, 1, 5, 120, 180, 14, 2.68, None, "테마게임", None),
+    ("bgg-256633", 256633, "광기의 저택: 뱀이 서린 길", "Mansions of Madness: Path of the Serpent", 2019, 1, 5, 120, 180, 14, None, None, "테마게임", "광기의 저택 (2판)"),
+    ("22056", None, "해녀", "Sea Divers of Jeju", 2026, 2, 5, 30, 30, None, None, None, "전략게임", None),
+    ("haenyeo-mini", None, "해녀 미니 확장", "Sea Divers of Jeju: Mini Expansion", 2026, 2, 5, 30, 30, None, None, None, "전략게임", "해녀"),
+    ("20693", None, "아르낙의 잊혀진 유적: 모험의 궤", "Lost Ruins of Arnak: Adventure Chest", 2025, 1, 4, 30, 120, 12, None, None, "전략게임", "아르낙의 잊혀진 유적"),
+    ("snow-colony", None, "스노우 콜로니", "Snow Colony", None, 2, 5, 30, 60, 6, None, None, "전략게임", None),
+    ("manekine-collection", None, "마네키네 컬렉션", "Manekine Collection", None, 2, 4, None, None, None, None, None, "가족게임", None),
+    ("sharkmageddon", None, "샤크마게돈", "Sharkmageddon", None, 2, 6, 10, 15, 10, None, None, "파티게임", None),
+    ("daughter-not-for-anyone", None, "내 딸은 아무에게도 못줘", "", None, 2, 6, 10, 10, 10, None, None, "파티게임", None),
+    ("astoria-sign", None, "아스토리아의 표징: 명탐정 알피 최후의 사건", "", None, 5, 5, 120, 120, None, None, None, "머더 미스터리", None),
+    ("perfect-party", None, "이세계를 구할 완벽한 파티 입니다만?", "", None, 4, 4, 90, 90, None, None, None, "머더 미스터리", None),
+    ("kyoto-isekai-tour", None, "머더 미스터리 미니: 교토 이세계 투어", "", None, 4, 4, 90, 90, None, None, None, "머더 미스터리", None),
+    ("manager-kim", None, "퇴사하려했을 뿐인데 김부장이 죽은 건에 관하여", "", None, 4, 5, 120, 120, None, None, None, "머더 미스터리", None),
+    ("courtesans-loyalists-diplomats", None, "궁신 확장: 충신과 외교관", "Courtisans: Loyalists & Diplomats", 2026, 2, 6, 20, 20, 8, None, None, "가족게임", "궁신"),
+    ("bgg-371433", 371433, "테러스케이프", "Terrorscape", 2023, 2, 4, 30, 45, 14, None, None, "테마게임", None),
+    ("terrorscape-lethal-immortals", 385271, "테러스케이프: 치명적인 불멸자들", "Terrorscape: Lethal Immortals", 2023, 2, 4, 30, 45, 14, None, None, "테마게임", "테러스케이프"),
+    ("terrorscape-feral-instincts", 385269, "테러스케이프: 야수의 본능", "Terrorscape: Feral Instincts", 2023, 2, 4, 30, 45, 14, None, None, "테마게임", "테러스케이프"),
+    ("terrorscape-amorphous-peril", 385270, "테러스케이프: 형체 없는 위험", "Terrorscape: Amorphous Peril", 2023, 2, 4, 30, 45, 14, None, None, "테마게임", "테러스케이프"),
+    ("terrorscape-putrefied-enmity", 423733, "테러스케이프: 부패한 증오", "Terrorscape: Putrefied Enmity", 2025, 2, 4, 30, 45, 14, None, None, "테마게임", "테러스케이프"),
+    ("bgg-390340", 390340, "오토배틀 챌린저스! 비치컵", "Challengers! Beach Cup", 2023, 1, 8, 45, 45, 8, None, None, "가족게임", None),
+    ("bgg-271601", 271601, "피드 더 크라켄", "Feed the Kraken", 2022, 5, 11, 45, 90, 12, 2.20, None, "파티게임", None),
+    ("bgg-294175", 294175, "누가 치즈를 훔쳤을까?", "Cheese Thief", 2020, 4, 8, 10, 10, 8, 1.13, None, "파티게임", None),
+    ("murder-mystery-of-the-dead", None, "머더 미스터리 오브 더 데드", "Murder Mystery of the Dead", 2021, 7, 8, 180, 180, 15, None, None, "머더 미스터리", None),
+    ("bgg-416851", 416851, "캐슬 콤보", "Castle Combo", 2024, 2, 5, 10, 25, 10, None, None, "가족게임", None),
+    ("castle-combo-oubliette", 448182, "캐슬 콤보: 감옥 밖으로!", "Castle Combo: Out of the Oubliette!", 2025, 2, 5, 10, 25, 10, None, None, "가족게임", "캐슬 콤보"),
+    ("bgg-264797", 264797, "꼬치의 달인", "Kushi Express", 2019, 2, 4, 15, 15, 6, 1.20, None, "가족게임", None),
+]
 
 
 def extract_description(html: bytes) -> str:
@@ -163,6 +216,42 @@ def card_index(name_kr: str, cards: dict[str, Path]) -> str | None:
     return cards.get(key)
 
 
+def curated_game(values: tuple) -> dict:
+    (gid, bgg_id, name_kr, name_en, year, min_players, max_players,
+     min_time, max_time, min_age, weight, rating, game_type, base_game) = values
+    return {
+        "id": gid,
+        "slug": slugify(name_en, name_kr, gid),
+        "bggId": bgg_id,
+        "nameKr": name_kr,
+        "nameEn": name_en,
+        "summary": f"「{base_game}」의 확장입니다." if base_game else "",
+        "description": "",
+        "year": year,
+        "batch": "12월",
+        "minPlayers": min_players,
+        "maxPlayers": max_players,
+        "bestPlayers": [],
+        "recPlayers": [],
+        "rank": None,
+        "minTime": min_time,
+        "maxTime": max_time,
+        "minAge": min_age,
+        "weight": weight,
+        "rating": rating,
+        "gameType": game_type,
+        "categories": [],
+        "mechanics": [],
+        "designers": [],
+        "languageDependence": None,
+        "imageUrl": "",
+        "cardImage": None,
+        "baseGame": base_game,
+        "boardlifeFiles": [],
+        "boardlifeUrl": f"https://boardlife.co.kr/game/{gid}" if gid.isdigit() else "",
+    }
+
+
 def main() -> int:
     df = pd.read_excel(MASTER, dtype=str)
     translator = Translator()
@@ -247,6 +336,36 @@ def main() -> int:
                 "boardlifeUrl": f"https://boardlife.co.kr/game/{bl_id}",
             }
         )
+
+    games = [g for g in games if g["id"] not in SOLD_IDS | UNLISTED_IDS]
+    games.extend(curated_game(values) for values in CURATED_GAMES)
+    by_id = {g["id"]: g for g in games}
+    for entry in json.loads(MYSTERY_SHELF.read_text(encoding="utf-8")):
+        gid = entry["id"]
+        if "name" in entry:
+            game = curated_game((
+                gid, None, entry["name"], entry["english"], None, entry["min"], entry["max"],
+                entry["time"], entry["time"], None, None, None, "머더 미스터리", None,
+            ))
+            game["localCover"] = entry["image"]
+            games.append(game)
+            by_id[gid] = game
+        for member in [gid, *entry.get("others", [])]:
+            game = by_id[member]
+            game["gameType"] = "머더 미스터리"
+            game["mysteryNo"] = entry["no"]
+            if "series" in entry:
+                game["mysterySeries"] = entry["series"]
+                game["mysteryGroupId"] = gid
+    by_id["20574"]["nameKr"] = "그림자 찾기"
+    by_id["17118"]["nameKr"] = "탐정 시드 업다이크: 리썰 캐시"
+
+    # Reuse the already verified secondary-collection record instead of keeping
+    # a second hand-copied set of stats for the same edition.
+    secondary = {g["id"]: g for g in json.loads(SECONDARY.read_text())}
+    magical_athlete = dict(secondary["21287"])
+    magical_athlete["batch"] = "12월"
+    games.append(magical_athlete)
 
     # Boardlife has no blurb for most expansions. Naming the base game is more
     # useful than an empty overlay — and it is something we can state for sure.

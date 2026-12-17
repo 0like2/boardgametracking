@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
+import { kstDateString } from "@/lib/rental";
 
 export type Field = {
   name: string;
@@ -11,6 +12,7 @@ export type Field = {
   required?: boolean;
   /** Half-width on desktop so date/time sit side by side. */
   half?: boolean;
+  min?: string;
 };
 
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"] as const;
@@ -31,6 +33,7 @@ export function RequestForm({ type, hidden, fields, submitLabel, successText }: 
   const [notificationFailed, setNotificationFailed] = useState(false);
 
   const [channel, setChannel] = useState<Channel>("당근");
+  const today = kstDateString();
 
   const allFields: Field[] = [
     { name: "name", label: "이름", required: true, placeholder: "홍길동", half: true },
@@ -140,7 +143,8 @@ export function RequestForm({ type, hidden, fields, submitLabel, successText }: 
             ) : (
               <input
                 type={f.type ?? "text"}
-                required={f.required}
+                min={f.min ?? (type === "rental" && f.type === "date" ? (f.name === "returnDate" && values.pickupDate || today) : undefined)}
+                required={f.required || (type === "rental" && f.type === "date")}
                 placeholder={f.placeholder}
                 value={values[f.name] ?? ""}
                 onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}

@@ -1,79 +1,36 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_KR } from "next/font/google";
 import Link from "next/link";
-import "./globals.css";
-
-import { AuthButton } from "@/components/AuthButton";
+import { Navigation } from "@/components/Navigation";
 import { SITE_TITLE, SOCIAL } from "@/lib/site";
-
-const notoKr = Noto_Sans_KR({
-  variable: "--font-noto-kr",
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
-  display: "swap",
-});
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: SITE_TITLE,
   description: SOCIAL
-    ? "소장 보드게임 목록 · 자료실 · 보드게임 아지트 공간 예약 · 대여 및 모임 신청"
+    ? "서야모에서 올해의 게임을 뽑고, 카드뉴스로 게임을 찾고, 보드게임 대여와 참깨하우스 예약을 신청하세요."
     : "소장 보드게임 목록 · 자료실",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: SITE_TITLE },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: SITE_TITLE },
+  icons: { icon: "/club/dice.svg" },
 };
+export const viewport: Viewport = { themeColor: "#fffaf0", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
-export const viewport: Viewport = {
-  themeColor: "#0e0f11",
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <body className={`${notoKr.variable} antialiased min-h-dvh flex flex-col`}>
-        <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
-          <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-            <Link href="/" className="flex items-center gap-2 font-black tracking-tight">
-              <span className="text-xl">🎲</span>
-              <span>{SITE_TITLE}</span>
-            </Link>
-            {SOCIAL && (
-              <nav aria-label="주 메뉴" className="flex w-full flex-wrap items-center gap-1 text-sm sm:ml-auto sm:w-auto">
-                <Link href="/azit" className="rounded-lg bg-accent/10 px-3 py-1.5 font-bold text-accent transition-colors hover:bg-accent/20">
-                  아지트 예약
-                </Link>
-                <Link
-                  href="/collection"
-                  className="rounded-lg px-3 py-1.5 text-ink-dim transition-colors hover:bg-panel hover:text-ink"
-                >
-                  내 카드
-                </Link>
-                <Link
-                  href="/ranking"
-                  className="rounded-lg px-3 py-1.5 text-ink-dim transition-colors hover:bg-panel hover:text-ink"
-                >
-                  랭킹
-                </Link>
-                <Link
-                  href="/requests"
-                  className="rounded-lg px-3 py-1.5 text-ink-dim transition-colors hover:bg-panel hover:text-ink"
-                >
-                  신청 현황
-                </Link>
-                <AuthButton />
-              </nav>
-            )}
+      <body className="flex min-h-dvh flex-col antialiased">
+        <a href="#content" className="sr-only focus:not-sr-only focus:bg-panel focus:p-3">본문 바로가기</a>
+        {process.env.NODE_ENV === "development" && process.env.SUPABASE_SERVICE_ROLE_KEY === "local-fixture" && (
+          <p className="bg-rating px-4 py-2 text-center text-xs font-bold text-ink">로컬 미리보기 · 실제 신청이나 알림은 전달되지 않아요. 테스트용 정보만 입력해 주세요.</p>
+        )}
+        <Navigation />
+        <main id="content" className="flex-1">{children}</main>
+        <footer className="mt-10 border-t border-line">
+          <div className="wrap flex flex-wrap items-center justify-between gap-4 py-8 text-sm text-ink-dim">
+            <span className="display text-lg text-ink">{SITE_TITLE}</span>
+            {SOCIAL && <div className="flex flex-wrap gap-4"><Link href="/meetup">모임 요청</Link><Link href="/requests">신청 현황</Link><Link href="/azit#visit">참깨하우스 이용 안내</Link></div>}
+            <small>게임 정보 · 보드라이프 / BoardGameGeek</small>
           </div>
-        </header>
-
-        <main className="flex-1">{children}</main>
-
-        <footer className="border-t border-line px-4 py-8 text-center text-xs text-ink-faint">
-          데이터 출처 · 보드라이프 / BoardGameGeek
         </footer>
       </body>
     </html>

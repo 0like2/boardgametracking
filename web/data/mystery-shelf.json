@@ -1,0 +1,203 @@
+[
+  {
+    "no": 1,
+    "id": "16070"
+  },
+  {
+    "no": 2,
+    "id": "21806"
+  },
+  {
+    "no": 3,
+    "id": "20533"
+  },
+  {
+    "no": 4,
+    "id": "mystery-resign-isekai",
+    "name": "퇴사하자마자 하필 이세계 소환된 건에 관하여",
+    "english": "",
+    "image": "/nominees/resign-isekai.webp",
+    "source": "https://www.mamumi.site/game-info/275",
+    "min": 4,
+    "max": 5,
+    "time": 150
+  },
+  {
+    "no": 5,
+    "id": "manager-kim"
+  },
+  {
+    "no": 7,
+    "id": "mystery-professor-rhino",
+    "name": "라이노 교수가 아는 다가올 오늘 중의 죽음",
+    "english": "",
+    "image": "/nominees/professor-rhino.jpg",
+    "source": "https://www.mamumi.site/game-info/93",
+    "min": 5,
+    "max": 5,
+    "time": 150
+  },
+  {
+    "no": 8,
+    "id": "20574"
+  },
+  {
+    "no": 9,
+    "id": "21761"
+  },
+  {
+    "no": 12,
+    "id": "17117"
+  },
+  {
+    "no": 13,
+    "id": "17118"
+  },
+  {
+    "no": 14,
+    "id": "16899"
+  },
+  {
+    "no": 15,
+    "id": "mystery-last-soiree",
+    "name": "최후의 수아레",
+    "english": "",
+    "image": "/nominees/last-soiree.jpg",
+    "source": "https://www.mamumi.site/game-info/88",
+    "min": 5,
+    "max": 5,
+    "time": 60
+  },
+  {
+    "no": 16,
+    "id": "16897"
+  },
+  {
+    "no": 17,
+    "id": "mystery-closed-circle",
+    "name": "서스펙트 게임: 클로즈드 서클 미스터리",
+    "english": "Suspect Game: Closed Circle Mystery",
+    "image": "/nominees/closed-circle.jpg",
+    "source": "https://www.koreaboardgames.com/product/detail?prdCd=PD2024002131KAYN",
+    "min": 4,
+    "max": 4,
+    "time": 120
+  },
+  {
+    "no": 18,
+    "id": "mystery-greed",
+    "name": "탐욕",
+    "english": "",
+    "image": "/nominees/greed.webp",
+    "source": "https://www.mamumi.site/game-info/265",
+    "min": 4,
+    "max": 4,
+    "time": 150
+  },
+  {
+    "no": 19,
+    "id": "mystery-yugakwan",
+    "name": "유각관의 살인",
+    "english": "",
+    "image": "/nominees/yugakwan.webp",
+    "source": "https://www.mamumi.site/game-info/358",
+    "min": 6,
+    "max": 6,
+    "time": 120
+  },
+  {
+    "no": 20,
+    "id": "mystery-ada",
+    "name": "에이다",
+    "english": "",
+    "image": "/nominees/ada.jfif",
+    "source": "https://www.mamumi.site/game-info/125",
+    "min": 5,
+    "max": 5,
+    "time": 120
+  },
+  {
+    "no": 21,
+    "id": "mystery-northern-duke",
+    "name": "북부대공을 암살하는 법",
+    "english": "",
+    "image": "/nominees/northern-duke.png",
+    "source": "https://mmrank.app/works/w-bca23e1f94",
+    "min": 5,
+    "max": 5,
+    "time": 120
+  },
+  {
+    "no": 22,
+    "id": "mystery-cinderella-bell",
+    "name": "종이 울릴 때까지 신데렐라",
+    "english": "",
+    "image": "/nominees/cinderella-bell.webp",
+    "source": "https://www.mamumi.site/game-info/273",
+    "min": 6,
+    "max": 6,
+    "time": 180
+  },
+  {
+    "no": 23,
+    "id": "20061",
+    "series": "운명의 세 여신",
+    "others": [
+      "20296",
+      "20297"
+    ]
+  },
+  {
+    "no": 24,
+    "id": "21843"
+  },
+  {
+    "no": 25,
+    "id": "perfect-party"
+  },
+  {
+    "no": 26,
+    "id": "mystery-perfect-party-zero",
+    "name": "이세계를 구할 완벽한 파티 입니다만? 제로",
+    "english": "",
+    "image": "/covers/perfect-party.jpg",
+    "source": "https://mmrank.app/map",
+    "min": 4,
+    "max": 4,
+    "time": 180
+  },
+  {
+    "no": 27,
+    "id": "mystery-weekend-killer",
+    "name": "주말의 살인귀",
+    "english": "",
+    "image": "/nominees/weekend-killer.jpg",
+    "source": "https://www.mamumi.site/game-info/100",
+    "min": 2,
+    "max": 2,
+    "time": 90
+  },
+  {
+    "no": 28,
+    "id": "mystery-black-white",
+    "name": "흑백해로",
+    "english": "",
+    "image": "/nominees/black-white.jpg",
+    "source": "https://www.mamumi.site/game-info/417",
+    "min": 2,
+    "max": 2,
+    "time": 150
+  },
+  {
+    "no": 29,
+    "id": "astoria-sign"
+  },
+  {
+    "no": 30,
+    "id": "kyoto-isekai-tour"
+  },
+  {
+    "no": 31,
+    "id": "murder-mystery-of-the-dead"
+  }
+]

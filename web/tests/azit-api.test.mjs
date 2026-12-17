@@ -17,7 +17,7 @@ globalThis.fetch = async (url, options) => {
 
 registerHooks({
   resolve(specifier, context, next) {
-    if (specifier === "@/lib/supabase" || specifier === "@/lib/supabase-server") {
+    if (specifier === "@/lib/games" || specifier === "@/lib/supabase" || specifier === "@/lib/supabase-server") {
       return { url: `azit-check:${specifier}`, shortCircuit: true };
     }
     if (specifier.startsWith("@/")) return next(new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url).href, context);
@@ -25,6 +25,7 @@ registerHooks({
     return next(specifier, context);
   },
   load(url, context, next) {
+    if (url === "azit-check:@/lib/games") return { format: "module", source: "export const gamesBySlug = new Map([['tichu', {slug:'tichu', nameKr:'티츄'}]]);", shortCircuit: true };
     if (url === "azit-check:@/lib/supabase") return { format: "module", source: "export function serverSupabase() { return globalThis.__azitApiCheck.database; }", shortCircuit: true };
     if (url === "azit-check:@/lib/supabase-server") return { format: "module", source: "export async function userSupabase() { return { auth: { getUser: async () => ({ data: { user: globalThis.__azitApiCheck.user }, error: globalThis.__azitApiCheck.authError }) } }; }", shortCircuit: true };
     return next(url, context);
@@ -56,7 +57,7 @@ function post(body = input, overrides = {}) {
     body: JSON.stringify(body), ...overrides,
   });
 }
-function database({ error = null, emptyUpdate = false } = {}) {
+function database({ error = null, emptyUpdate = false, booked = false } = {}) {
   const writes = [];
   const selects = [];
   return {
@@ -79,11 +80,11 @@ function database({ error = null, emptyUpdate = false } = {}) {
         select(value) { columns = value; selects.push(value); return this; },
         insert(value) { operation = "insert"; writes.push(value); saved = { ...saved, ...value }; return this; },
         update(value) { operation = "update"; writes.push(value); saved = { ...saved, ...value }; return this; },
-        lt() { return this; }, gt() { return this; }, eq() { return this; }, neq() { return this; },
+        lte() { return this; }, gte() { return this; }, lt() { return this; }, gt() { return this; }, eq() { return this; }, neq() { return this; },
         or() { return this; }, order() { return this; }, limit() { return this; }, range() { return this; },
         single: async () => ({ data: error ? null : project(), error }),
         maybeSingle: async () => ({ data: error || (operation === "update" && emptyUpdate) ? null : project(), error }),
-        then(resolve) { return Promise.resolve({ data: error ? null : [project()], error }).then(resolve); },
+        then(resolve) { return Promise.resolve({ data: error ? null : table === "requests" && operation === "read" && !booked ? [] : [project()], error }).then(resolve); },
       };
       return query;
     },
@@ -193,4 +194,22 @@ test("game and meetup requests also require DB persistence and survive a Discord
   assert.deepEqual(data.failed, ["discord"]);
   state.discordStatus = 200;
   assert.equal((await requests.POST(post(null))).status, 400);
+});
+
+test("rental intake checks inventory and approved periods, keeps personal details out of alerts", async () => {
+  const request = { type: "rental", name: input.name, contact: input.contact, note: input.note,
+    gameSlug: "tichu", gameName: "위조", pickupDate: date, returnDate: addDays(date, 2) };
+  state.messages.length = 0;
+  state.database = database({ booked: true });
+  assert.equal((await requests.POST(post({ ...request, gameSlug: "sold" }))).status, 400);
+  assert.equal((await requests.POST(post(request))).status, 409);
+  assert.equal(state.database.writes.length, 0);
+  assert.equal(state.messages.length, 0);
+  state.database = database();
+  assert.equal((await requests.POST(post(request))).status, 200);
+  assert.equal(state.database.writes[0].payload.gameName, "티츄");
+  assert.equal(state.database.writes[0].payload.pickupDate, date);
+  const message = JSON.stringify(state.messages[0]);
+  assert.ok(message.includes("/rentals/admin"));
+  for (const value of [input.name, input.contact, input.note, "위조"]) assert.ok(!message.includes(value));
 });

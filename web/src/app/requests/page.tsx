@@ -18,7 +18,6 @@ export const dynamic = "force-dynamic";
 type Row = {
   id: string;
   type: "rental" | "meetup";
-  name: string;
   status: string;
   created_at: string;
   payload: Record<string, string>;
@@ -35,15 +34,8 @@ const STATUS_CLASS: Record<string, string> = {
   pending: "bg-panel-2 text-ink-dim",
   approved: "bg-accent/15 text-accent",
   declined: "bg-line text-ink-faint line-through",
-  done: "bg-rating/15 text-rating",
+  done: "bg-rating/40 text-ink",
 };
-
-/** 홍길동 -> 홍*동, 김철 -> 김*  — enough to recognise yourself, not others. */
-function maskName(name: string): string {
-  if (name.length <= 1) return name;
-  if (name.length === 2) return `${name[0]}*`;
-  return `${name[0]}${"*".repeat(name.length - 2)}${name.at(-1)}`;
-}
 
 export default async function RequestsPage() {
   if (!SOCIAL) notFound();
@@ -59,11 +51,11 @@ export default async function RequestsPage() {
   } else {
     const { data, error: dbError } = await supabase
       .from("requests")
-      .select("id, type, name, status, created_at, payload")
+      .select("id, type, status, created_at, payload")
       .order("created_at", { ascending: false })
       .limit(50);
 
-    if (dbError) error = `현황을 불러오지 못했습니다: ${dbError.message}`;
+    if (dbError) error = "현황을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
     else rows = (data ?? []) as Row[];
   }
 
@@ -91,7 +83,10 @@ export default async function RequestsPage() {
         최근 대여 예약과 모임 요청입니다. 게임 카드를 눌러도 신청할 수 있어요.
       </p>
       <Link href="/azit#reservation" className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 text-sm font-bold text-accent hover:bg-accent/10">
-        <span>아지트 공간 예약 · 실시간 시간표</span><span aria-hidden>→</span>
+        <span>참깨하우스 예약 · 실시간 시간표</span><span aria-hidden>→</span>
+      </Link>
+      <Link href="/rentals" className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-sm font-bold hover:bg-panel-2">
+        <span>보드게임 대여 목록 · 날짜 확인</span><span aria-hidden>→</span>
       </Link>
 
       {error && (
@@ -158,7 +153,6 @@ export default async function RequestsPage() {
                     <StatusPill status={r.status} />
                   </div>
                   <p className="mt-0.5 text-xs text-ink-faint">
-                    {maskName(r.name)} ·{" "}
                     {r.type === "rental"
                       ? `${r.payload.pickupDate || "날짜 미정"} ~ ${r.payload.returnDate || "미정"}`
                       : r.payload.days

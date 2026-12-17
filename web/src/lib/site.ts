@@ -7,7 +7,7 @@
  */
 export const COLLECTION = process.env.NEXT_PUBLIC_COLLECTION === "b" ? "b" : "main";
 
-export const SITE_TITLE = process.env.NEXT_PUBLIC_SITE_TITLE ?? "보드게임 컬렉션";
+export const SITE_TITLE = process.env.NEXT_PUBLIC_SITE_TITLE ?? (COLLECTION === "main" ? "서야모 · 보드게임 모임" : "보드게임 컬렉션");
 
 /**
  * Whether this deployment has the social half — meetup requests, the ranking

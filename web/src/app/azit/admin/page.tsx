@@ -9,8 +9,8 @@ import { isAzitAdmin } from "@/lib/azit-admin";
 import { SOCIAL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "아지트 예약 관리 · 보드게임 컬렉션",
-  description: "보드게임 아지트 예약을 확인하고 관리합니다.",
+  title: "참깨하우스 예약 관리 · 보드게임 컬렉션",
+  description: "참깨하우스 예약을 확인하고 관리합니다.",
 };
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export default async function AzitAdminPage() {
         href="/azit"
         className="mb-5 inline-flex items-center gap-1.5 rounded-lg py-1 text-sm text-ink-dim transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <ArrowLeft size={16} /> 아지트 안내
+        <ArrowLeft size={16} /> 참깨하우스 안내
       </Link>
 
       {!allowed ? (

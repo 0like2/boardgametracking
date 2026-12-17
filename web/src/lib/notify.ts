@@ -39,7 +39,7 @@ export function requestTitle(req: AppRequest): string {
     : `📣 모임 요청 · ${req.games || "게임 미지정"}`;
 }
 
-/** Space notifications omit personal details; the authenticated admin page has them. */
+/** Space and rental notifications omit personal details; the authenticated admin page has them. */
 export function requestFields(req: AppRequest): [string, string][] {
   if (req.type === "space") {
     const format = new Intl.DateTimeFormat("ko-KR", {
@@ -64,11 +64,10 @@ export function requestFields(req: AppRequest): [string, string][] {
 
   if (req.type === "rental") {
     return [
-      ...common,
       ["게임", req.gameName],
       ["대여일", req.pickupDate || "미정"],
       ["반납일", req.returnDate || "미정"],
-      ["메모", req.note || "—"],
+      ["대여 관리", "[신청 내용 확인 · 승인/반납](https://boardgame-collection-iota.vercel.app/rentals/admin)"],
     ];
   }
 

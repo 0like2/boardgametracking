@@ -112,7 +112,7 @@ export default async function RankingPage() {
                   </td>
                   <td className="px-4 py-3 font-bold">{r.player_name}</td>
                   <td className="px-4 py-3 text-right tnum">{r.games_played}</td>
-                  <td className="px-4 py-3 text-right tnum text-rating">{r.wins}</td>
+                  <td className="px-4 py-3 text-right tnum text-accent">{r.wins}</td>
                   <td className="px-4 py-3 text-right tnum">
                     {r.win_rate != null ? `${r.win_rate}%` : "—"}
                   </td>
@@ -142,7 +142,7 @@ export default async function RankingPage() {
                   <span className="text-ink-faint tnum">{p.played_on}</span>
                   <span className="font-bold">{p.game_name}</span>
                   {winner && (
-                    <span className="text-rating">
+                    <span className="text-accent">
                       🏆 {winner.player_name}
                       {winner.score != null && ` (${winner.score})`}
                     </span>

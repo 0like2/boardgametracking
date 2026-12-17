@@ -6,6 +6,7 @@ import {
   type AdminBookingUpdate,
 } from "@/lib/azit-admin";
 import type { AdminBooking, BookingStatus } from "@/lib/azit";
+import { sameOrigin } from "@/lib/origin";
 import { SOCIAL } from "@/lib/site";
 import { serverSupabase } from "@/lib/supabase";
 
@@ -125,11 +126,6 @@ function adminBody(body: unknown): ({ id: string } & AdminBookingUpdate) | null 
     hostConfirmed: value.hostConfirmed,
     parkingConfirmed: value.parkingConfirmed,
   };
-}
-
-function sameOrigin(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  return !origin || origin === new URL(request.url).origin;
 }
 
 function forbidden() {

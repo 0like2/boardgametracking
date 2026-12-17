@@ -56,7 +56,7 @@ export default async function GamePage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
       <Link
-        href="/"
+        href={SOCIAL ? "/games" : "/"}
         className="mb-5 inline-flex items-center gap-1.5 text-sm text-ink-dim transition-colors hover:text-ink"
       >
         <ArrowLeft size={16} /> 목록으로
@@ -88,7 +88,7 @@ export default async function GamePage({
             </h2>
             {game.materials.length === 0 ? (
               <p className="text-sm text-ink-faint">
-                직접 올린 파일은 아직 없습니다. 아래 보드라이프 자료실을 확인해 주세요.
+                직접 올린 파일은 아직 없습니다.
               </p>
             ) : (
               <div className="flex flex-col gap-3">
@@ -195,14 +195,14 @@ export default async function GamePage({
           </section>
 
           <section className="flex flex-col gap-1.5">
-            <a
+            {game.boardlifeUrl && <a
               href={game.boardlifeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-sm text-ink-dim transition-colors hover:text-ink"
             >
               <ExternalLink size={14} /> 보드라이프에서 보기
-            </a>
+            </a>}
             {game.bggId && (
               <a
                 href={`https://boardgamegeek.com/boardgame/${game.bggId}`}

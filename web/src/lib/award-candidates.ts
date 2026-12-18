@@ -4,7 +4,7 @@ import { gameKey, type Candidate } from "./award-tree";
 
 // Only public title and box information belongs in the ballot. No change to either inventory.
 export const awardCandidates: Candidate[] = games.map(g => ({
-  id: g.id, name: g.nameKr, english: g.nameEn, image: coverSrc(g), slug: g.slug,
+  id: g.id, name: g.nameKr, english: g.nameEn, image: coverSrc(g), slug: g.slug, source: g.boardlifeUrl || undefined,
   mystery: !!g.mysteryNo, year: g.year ?? undefined,
   mysteryNo: g.mysteryNo, series: g.mysterySeries, groupId: g.mysteryGroupId,
 }));

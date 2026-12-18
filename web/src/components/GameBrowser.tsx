@@ -1,6 +1,7 @@
 "use client";
 
-import { gameKey } from "@/lib/award-tree";
+import { gameSearch } from "@/lib/game-search";
+import { BoardlifeLink } from "./BoardlifeLink";
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 
@@ -38,8 +39,8 @@ const FIT_LEVELS: { key: FitLevel; label: string; hint: string }[] = [
 
 const FIT_RANK: Record<PlayerFit, number> = { no: 0, ok: 1, rec: 2, best: 3 };
 
-export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: string[] }) {
-  const [query, setQuery] = useState("");
+export function GameBrowser({ games, gameTypes, initialQuery = "" }: { games: Game[]; gameTypes: string[]; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [players, setPlayers] = useState<number | null>(null);
   const [fitLevel, setFitLevel] = useState<FitLevel>("ok");
   const [weightBands, setWeightBands] = useState<string[]>([]);
@@ -51,13 +52,10 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
   const [selected, setSelected] = useState<Game | null>(null);
 
   const filtered = useMemo(() => {
-    const q = gameKey(query);
+    const search = gameSearch(query);
 
     const result = games.filter((g) => {
-      if (q) {
-        const hay = gameKey(`${g.nameKr} ${g.nameEn} ${g.designers.join(" ")}`);
-        if (!hay.includes(q)) return false;
-      }
+      if (!search.matches(g.nameKr, g.nameEn, g.boardlifeUrl, g.designers)) return false;
       if (players != null && FIT_RANK[playerFit(g, players)] < FIT_RANK[fitLevel]) {
         return false;
       }
@@ -128,8 +126,8 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
     (materialsOnly ? 1 : 0) +
     (hideExpansions ? 1 : 0);
 
-  function reset() {
-    setQuery("");
+  function reset(keepQuery = false) {
+    if (!keepQuery) setQuery("");
     setPlayers(null);
     setFitLevel("ok");
     setWeightBands([]);
@@ -142,17 +140,25 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       {/* --- search --- */}
-      <div className="relative mb-4">
+      <div className="relative">
         <Search
           size={18}
           className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-faint"
         />
         <input
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="게임 이름 또는 디자이너 검색" placeholder="게임 이름 또는 디자이너 검색"
+          aria-label="게임 이름, 초성, 디자이너 또는 보드라이프 주소 검색" placeholder="게임 이름, 초성, 디자이너, 보드라이프 주소"
           className="w-full rounded-2xl border-2 border-ink bg-panel py-3.5 pr-4 pl-11 text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
         />
+      </div>
+
+      <div className="my-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="text-sm text-ink-dim" role="status">
+          {query.trim() ? `소장 목록 검색 결과 ${filtered.length}종` : "보드라이프 게임 번호로도 찾을 수 있어요."}
+        </p>
+        <BoardlifeLink query={query}/>
       </div>
 
       {/* --- player count --- */}
@@ -237,7 +243,7 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
 
         {activeCount > 0 && (
           <button
-            onClick={reset}
+            onClick={() => reset()}
             className="inline-flex items-center gap-1 rounded-lg bg-panel px-2.5 py-1 text-xs text-ink-dim transition-colors hover:text-ink"
           >
             <X size={12} /> 필터 {activeCount}개 초기화
@@ -260,9 +266,12 @@ export function GameBrowser({ games, gameTypes }: { games: Game[]; gameTypes: st
 
       {/* --- grid --- */}
       {filtered.length === 0 ? (
-        <p className="py-20 text-center text-ink-faint">
-          조건에 맞는 게임이 없습니다. 필터를 줄여보세요.
-        </p>
+        <div className="rounded-2xl border border-line bg-panel px-4 py-10 text-center text-ink-dim">
+          {activeCount > Number(!!query) ? <>
+            <p>선택한 필터에 맞는 게임이 없어요.</p>
+            <button className="mt-3 font-bold text-accent underline" onClick={() => reset(true)}>필터만 해제하기</button>
+          </> : <p>소장 목록에 일치하는 게임이 없어요. 이름을 짧게 입력하거나 보드라이프에서 확인해 보세요.</p>}
+        </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {filtered.map((g) => (

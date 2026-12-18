@@ -16,7 +16,7 @@ export default async function MysteryPage({ searchParams }: { searchParams: Prom
   const titles = games.filter(g => g.mysteryNo != null)
     .map(g => ({
       no: g.mysteryNo!, series: g.mysterySeries,
-      id: g.id, name: g.nameKr, slug: g.slug, image: coverSrc(g), players: playersText(g),
+      id: g.id, name: g.nameKr, english: g.nameEn, source: g.boardlifeUrl, slug: g.slug, image: coverSrc(g), players: playersText(g),
       min: g.minPlayers, max: g.maxPlayers, duration: timeText(g),
     }))
     .sort((a, b) => a.no - b.no || a.id.localeCompare(b.id));

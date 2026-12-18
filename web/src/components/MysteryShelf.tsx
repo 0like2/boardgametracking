@@ -1,6 +1,7 @@
 "use client";
 
-import { gameKey } from "@/lib/award-tree";
+import { gameSearch } from "@/lib/game-search";
+import { BoardlifeLink } from "./BoardlifeLink";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -9,7 +10,7 @@ import type { MysteryReview, MysteryReviewAction } from "@/lib/mystery-reviews";
 
 type Title = {
   no: number; series?: string;
-  id: string; name: string; image: string; slug: string;
+  id: string; name: string; english: string; source: string; image: string; slug: string;
   min: number; max: number; players: string; duration: string;
 };
 type Shelf = { reviews: MysteryReview[]; admin: boolean; preview: boolean };
@@ -43,8 +44,9 @@ export function MysteryShelf({ titles, count, initialSlug }: { titles: Title[]; 
   const reviews = new Map(shelf?.reviews.map(r => [r.gameId, r]));
   const counts = Array.from({ length: Math.max(...titles.map(g => g.max)) }, (_, i) => i + 1)
     .filter(n => titles.some(g => g.min <= n && g.max >= n));
+  const search = gameSearch(query);
   const shown = titles.filter(g => (!players || (g.min <= players && players <= g.max))
-    && (!reviewsOnly || reviews.has(g.id)) && gameKey(g.name).includes(gameKey(query)));
+    && (!reviewsOnly || reviews.has(g.id)) && search.candidate(g));
   if (reviewsOnly) shown.sort((a, b) => reviews.get(b.id)!.updatedAt.localeCompare(reviews.get(a.id)!.updatedAt));
 
   return (
@@ -57,7 +59,7 @@ export function MysteryShelf({ titles, count, initialSlug }: { titles: Title[]; 
         <div className="flex w-full gap-2 sm:w-auto">
           <label className="relative min-w-0 flex-1">
             <Search className="absolute top-3.5 left-3.5" size={19}/>
-            <input type="search" className={field + " w-full pl-10"} placeholder="작품 이름 검색" aria-label="작품 이름 검색" value={query} onChange={e => setQuery(e.target.value)}/>
+            <input type="search" className={field + " w-full pl-10"} placeholder="작품명, 초성, 보드라이프 주소" aria-label="작품 이름 검색" value={query} onChange={e => setQuery(e.target.value)}/>
           </label>
           <select aria-label="플레이 인원" className={field} value={players} onChange={e => setPlayers(Number(e.target.value))}>
             <option value={0}>모든 인원</option>
@@ -71,6 +73,7 @@ export function MysteryShelf({ titles, count, initialSlug }: { titles: Title[]; 
       {shown.length === 0 && (!reviewsOnly || shelf) && <div className="my-8 rounded-3xl border border-line bg-white p-8 text-center">
         <BookOpen className="mx-auto mb-4" size={30}/>
         {reviewsOnly && !reviews.size ? "아직 공개된 리뷰가 없어요." : "조건에 맞는 작품이 없어요."}
+        {query.trim() && <div className="mt-3"><BoardlifeLink query={query}/></div>}
         <button className="mx-auto mt-3 block font-bold text-accent" onClick={() => { setPlayers(0); setQuery(""); setReviewsOnly(false); }}>모든 소장작 보기</button>
       </div>}
       <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
@@ -177,6 +180,7 @@ function ReviewDialog({ game, shelf, failed, review, refresh, close }: {
             <h2 id="case-title" className="text-lg leading-snug font-black sm:text-xl">{game.name}</h2>
             <p className="mt-2 text-sm text-ink-dim">{game.players} · {game.duration}</p>
             <Link href={`/game/${game.slug}`} className="mt-2 inline-flex items-center text-sm font-bold text-accent hover:underline">게임 상세 <ArrowUpRight size={16}/></Link>
+            <div className="mt-2"><BoardlifeLink query={game.source || game.name}/></div>
           </div>
         </div>
         <hr className="my-5 border-line"/>

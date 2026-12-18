@@ -1,16 +1,17 @@
 export type Candidate = {
   id: string; name: string; english: string; image: string; slug: string;
   source?: string; mystery?: boolean; year?: number;
-  mysteryNo?: number; series?: string; groupId?: string;
+  mysteryNo?: number; series?: string; groupId?: string; parts?: Candidate[];
 };
 
 export function mysteryBallot(catalog: Candidate[]) {
   return catalog.filter(g => g.mystery && (!g.groupId || g.groupId === g.id))
     .sort((a, b) => (a.mysteryNo ?? Infinity) - (b.mysteryNo ?? Infinity))
-    .map(g => g.series ? {
-      ...g, name: g.series,
-      english: catalog.filter(part => part.groupId === g.id).map(part => part.name).join(" "),
-    } : g);
+    .map(g => {
+      if (!g.series) return g;
+      const parts = catalog.filter(part => part.groupId === g.id);
+      return { ...g, name: g.series, parts, english: parts.map(part => part.name).join(" ") };
+    });
 }
 
 export function gameKey(title: string) {

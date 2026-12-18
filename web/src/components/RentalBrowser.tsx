@@ -1,6 +1,7 @@
 "use client";
 
-import { gameKey } from "@/lib/award-tree";
+import { gameSearch } from "@/lib/game-search";
+import { BoardlifeLink } from "./BoardlifeLink";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarRange, CheckCircle2, Search, X } from "lucide-react";
@@ -49,11 +50,8 @@ export function RentalBrowser({ games, initialSlug }: { games: Game[]; initialSl
   }, [selected]);
 
   const visible = useMemo(() => {
-    const needle = gameKey(query);
-    if (!needle) return games;
-    return games.filter((game) =>
-      gameKey(`${game.nameKr} ${game.nameEn}`).includes(needle),
-    );
+    const search = gameSearch(query);
+    return games.filter(g => search.matches(g.nameKr, g.nameEn, g.boardlifeUrl));
   }, [games, query]);
 
   const activeBySlug = useMemo(() => {
@@ -78,7 +76,7 @@ export function RentalBrowser({ games, initialSlug }: { games: Game[]; initialSl
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="게임 이름 검색"
+            placeholder="게임 이름, 초성, 보드라이프 주소"
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-faint"
           />
         </label>
@@ -91,9 +89,10 @@ export function RentalBrowser({ games, initialSlug }: { games: Game[]; initialSl
       )}
 
       {visible.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-line bg-panel p-10 text-center text-sm text-ink-faint">
-          검색 결과가 없습니다.
-        </p>
+        <div className="mt-6 rounded-2xl border border-line bg-panel p-8 text-center text-sm text-ink-dim">
+          <p role="status" className="mb-3">대여 목록에서 찾지 못했어요. 대여는 소장 게임만 가능해요.</p>
+          <BoardlifeLink query={query}/>
+        </div>
       ) : (
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {visible.map((game) => {

@@ -26,6 +26,7 @@ import {
 import { usePlays } from "@/lib/collection";
 import { PlayLogger } from "./PlayLogger";
 import { RequestForm } from "./RequestForm";
+import { BoardlifeLink } from "./BoardlifeLink";
 import { Sheet } from "./Sheet";
 
 type Mode = "menu" | "meetup" | "play";
@@ -135,6 +136,7 @@ export function GameSheet({ game, onClose, initialMode = "menu" }: { game: Game;
               <span className="min-w-0 flex-1 text-left font-bold">상세 정보</span>
               <ChevronRight size={16} className="shrink-0 text-ink-faint" />
             </Link>
+            <div className="mt-1"><BoardlifeLink query={game.boardlifeUrl || game.nameKr}/></div>
           </div>
         </div>
       )}

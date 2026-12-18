@@ -20,19 +20,42 @@ registerHooks({
     if (url === "awards-check:@/lib/supabase") return { format: "module", source: "export function serverSupabase() { return globalThis.__awardsStorage ?? null; }", shortCircuit: true };
     if (url === "awards-check:@/lib/azit-admin") return { format: "module", source: "export async function isAzitAdmin() { return globalThis.__awardsApiAdmin; }", shortCircuit: true };
     if (url === "awards-check:@/lib/award-candidates") return { format: "module", source: `
-      export const awardCandidates = [{ id: 'game-1', name:'티츄' }, { id:'game-2', name:'루트' }, { id:'case-1', name:'분가', mystery:true },
+      export const awardCandidates = [{ id: 'game-1', name:'티츄' }, { id:'game-2', name:'루트', english:'Root', source:'https://boardlife.co.kr/game/9450' }, { id:'case-1', name:'분가', mystery:true },
         { id:'series', name:'운명의 세 여신', mystery:true, groupId:'series' },
-        { id:'part', name:'스쿨드', mystery:true, groupId:'series' }];
-      export const matchTitle = name => awardCandidates.find(g => g.name === name);
+        { id:'part', name:'스쿨드', mystery:true, groupId:'series' }].map(g => ({english:"", ...g}));
+      export const matchTitle = name => awardCandidates.find(g => g.name === name || g.english === name);
     `, shortCircuit: true };
     return next(url, context);
   },
 });
 
 const api = await import("../src/app/api/awards/route.ts");
+const search = await import("../src/app/api/awards/search/route.ts");
 const origin = "http://awards.test";
 const cookieId = "10000000-0000-4000-8000-000000000001";
 const cookie = `seoyamo_awards_voter=${cookieId}`;
+
+test("Korean external search preserves local results, deduplicates and never fetches pasted links", async () => {
+  const lookup = q => search.GET(new Request(origin + "/api/awards/search?q=" + encodeURIComponent(q)));
+  const original = globalThis.fetch;
+  const calls = [];
+  try {
+    globalThis.fetch = async url => {
+      calls.push(url);
+      return Response.json({ data: [{ id:"f5406bf8-e141-4ddc-a73f-eb951122ef88", name:"Root", slug:"root" }] });
+    };
+    for (const query of ["루트", "ㄹㅌ", "9450", "https://boardlife.co.kr/game/9450"]) {
+      const result = await (await lookup(query)).json();
+      assert.deepEqual(result.candidates.map(x => x.id), ["game-2"]);
+    }
+    assert.equal((await lookup("https://bad.test/game/9450")).status, 400);
+    assert.deepEqual(calls, ["https://api.theboardgamedb.com/v1/search?q=Root&limit=8"]);
+    globalThis.fetch = async () => new Response(null, {status:503});
+    const fallback = await (await lookup("루트")).json();
+    assert.equal(fallback.unavailable, true);
+    assert.equal(fallback.candidates[0].name, "루트");
+  } finally { globalThis.fetch = original; }
+});
 
 function request(body, extras = {}) {
   const { headers = {}, ...rest } = extras;

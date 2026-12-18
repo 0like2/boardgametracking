@@ -16,7 +16,7 @@ const sections = {
 } as const;
 const input = "min-w-0 w-full rounded-xl border border-line bg-panel px-4 py-3 text-base";
 const panel = "min-w-0 rounded-3xl border-2 border-ink bg-panel p-5 shadow-[0_4px_var(--ink)] sm:p-7";
-export function Awards({ candidates: catalog, home = false, initial = "game" }: { candidates: Candidate[]; home?: boolean; initial?: Category }) {
+export function Awards({ candidates: catalog, home = false, initial = "game", initialQuery }: { candidates: Candidate[]; home?: boolean; initial?: Category; initialQuery?: string }) {
   const [category, setCategory] = useState<Category>(initial);
   const section = sections[category];
   const path = `/awards?category=${category}`;
@@ -129,7 +129,7 @@ export function Awards({ candidates: catalog, home = false, initial = "game" }: 
         {category === "mystery" && <p className="mt-2 text-sm font-bold text-ink-dim">
           서야모 소장 {candidates.filter(c => c.mysteryNo).length}개 · 운명의 세 여신은 한 후보로 투표해요.
         </p>}
-        <AwardPicker key={category + (mine?.id ?? "")} candidates={candidates} category={category} mine={mine} disabled={disabled} send={send} />
+        <AwardPicker key={category + (mine?.id ?? "")} candidates={candidates} category={category} initialQuery={category === initial ? initialQuery : undefined} mine={mine} disabled={disabled} send={send} />
         <p role="status" className="mt-3 text-sm text-accent">{feedback.area === "vote" && feedback.text}</p>
       </section>
       <section id="results" className={panel}>

@@ -6,6 +6,8 @@ from export_web_data import CURATED_GAMES, SOLD_IDS, curated_game
 
 ROOT = Path(__file__).parent.parent
 EXPECTED_DECEMBER = {
+    "비뉴스 딜럭스 에디션", "어쌔신 크리드 올로그 주사위 게임", "몬스터를 먹자! 던전밥 보드게임",
+    "갤럭시 트러커", "착한 녀석들", "마인드 MGMT", "세티: 외계의 지성체를 찾아서",
     "포르마지오", "와인 셀러", "그린우드", "올드 킹스 크라운", "칸반 EV",
     "스피크이지", "정령섬: 자연의 화신", "정령섬: 깃털과 화염", "백로성: 교역",
     "아브라카 후?", "광기의 저택 (2판)", "광기의 저택 (2판): 뱀이 서린 길", "해녀",
@@ -41,7 +43,7 @@ NEW_BOARDLIFE_IDS = {"21360", "23039", "21855", "15953", "14424", "9881", "4687"
 
 def test_curated_games_have_unique_stable_keys():
     games = [curated_game(values) for values in CURATED_GAMES]
-    assert len(games) == 43
+    assert len(games) == 49
     assert len({game["id"] for game in games}) == len(games)
     assert len({game["slug"] for game in games}) == len(games)
 
@@ -50,10 +52,15 @@ def test_main_collection_applies_sales_and_purchases():
     games = json.loads((ROOT / "web/data/games.json").read_text())
     by_id = {game["id"]: game for game in games}
 
-    assert len(games) == 165
+    assert len(games) == 174
     assert len(by_id) == len(games)
     assert SOLD_IDS.isdisjoint(by_id)
-    assert sum(game["batch"] == "12월" for game in games) == 56
+    assert by_id["15778"]["slug"] == "heat-pedal-to-the-metal"
+    assert by_id["3508"]["slug"] == "dead-of-winter-a-crossroads-game"
+    assert by_id["19110"]["bggId"] == 418059
+    assert by_id["bgg-175640"]["slug"] != by_id["bgg-411033"]["slug"]
+    assert {"13588", "7180", "5222"}.isdisjoint(by_id)
+    assert sum(game["batch"] == "12월" for game in games) == 63
     assert {game["nameKr"] for game in games if game["batch"] == "12월"} == EXPECTED_DECEMBER
 
     assert by_id["17477"]["nameKr"] == "정령섬: 자연의 화신"

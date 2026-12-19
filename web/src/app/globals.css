@@ -77,12 +77,19 @@
 .reader::backdrop {background:#131328e8}
 .reader-strip {display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:18px}
 .reader-strip img {width:100%;height:auto;flex-shrink:0;scroll-snap-align:start;scroll-snap-stop:always}
-.home-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:50px auto 65px}
+.home-actions {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:50px auto 65px}
 .home-actions a {display:flex;align-items:center;gap:10px;font-weight:900;padding:22px 17px;border:1.5px solid var(--ink);font-size:19px;border-radius:19px;background:#ffddc5;box-shadow:0 3px var(--ink)}
 .home-actions a:nth-child(1) {background:#e3dafa}
 .home-actions a:nth-child(2) {background:#ffddc5}
 .home-actions a:nth-child(3) {background:#cef0e4}
 .home-actions a:nth-child(4) {background:#ffefad}
+.home-actions a:nth-child(5) {background:#d7eafb}
+@media(min-width:1024px) and (max-width:1180px){
+  .desktop-nav {gap:15px;margin-left:3px;font-size:15px}
+  .club-head>.wrap>div span.truncate {max-width:68px}
+  .home-actions {gap:10px}
+  .home-actions a {font-size:16px;padding:18px 10px;gap:6px}
+}
 .home-actions a:hover {transform:translateY(-2px)}
 .home-actions a svg:last-child {margin-left:auto}
 @media(max-width:1023px){

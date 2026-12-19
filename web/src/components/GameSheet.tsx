@@ -31,7 +31,7 @@ import { Sheet } from "./Sheet";
 
 type Mode = "menu" | "meetup" | "play";
 
-export function GameSheet({ game, onClose, initialMode = "menu" }: { game: Game; onClose: () => void; initialMode?: Mode }) {
+export function GameSheet({ game, onClose, initialMode = "menu", origin, children, query }: { game: Game; onClose: () => void; initialMode?: Mode; query?: string; origin?: HTMLImageElement | null; children?: React.ReactNode }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const { playCount, loaded } = usePlays();
   const count = playCount(game.id);
@@ -44,14 +44,14 @@ export function GameSheet({ game, onClose, initialMode = "menu" }: { game: Game;
 
   return (
     <Sheet
-      title={titles[mode]}
+      title={titles[mode]} origin={origin}
       onClose={onClose}
       onBack={mode === "menu" ? undefined : () => setMode("menu")}
     >
       {mode === "menu" && (
         <div className="flex flex-col gap-5">
           {/* --- art + blurb --- */}
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-panel-2">
+          <div data-box-front className="relative h-[clamp(148px,26dvh,244px)] w-full overflow-hidden rounded-2xl bg-panel-2">
             <Image
               src={coverSrc(game)}
               alt={game.nameKr}
@@ -66,6 +66,8 @@ export function GameSheet({ game, onClose, initialMode = "menu" }: { game: Game;
               {game.summary && <p className="mt-1 line-clamp-3 text-sm leading-snug text-ink-dim">{game.summary}</p>}
             </div>
           )}
+
+          {children}
 
           {/* --- quick stats --- */}
           <div className="grid grid-cols-3 gap-2 text-center">
@@ -93,8 +95,9 @@ export function GameSheet({ game, onClose, initialMode = "menu" }: { game: Game;
                 <BookOpen size={18}/> 머미 서재에서 리뷰 보기
               </Link>
             )}
-            <Link href={`/rentals?game=${game.slug}`} className="flex items-center gap-3 rounded-xl border border-ink bg-rating px-4 py-3 font-bold">
-              <PackageOpen size={18}/> 대여 일정 확인하고 신청하기 <ChevronRight className="ml-auto" size={16} />
+            <Link href={`/rentals?game=${encodeURIComponent(game.slug)}${query?.trim() ? "&q=" + encodeURIComponent(query.trim()) : ""}`} prefetch={false}
+              className="flex items-center gap-3 rounded-xl border border-ink bg-rating px-3 py-3 font-bold hover:bg-[#ffec96]">
+              <PackageOpen size={18}/> 대여 예약 <ChevronRight size={16} className="ml-auto"/>
             </Link>
             <ActionButton
               onClick={() => setMode("meetup")}
@@ -196,8 +199,8 @@ function ActionButton({
 }) {
   const toneClass =
     tone === "accent"
-        ? "bg-accent text-white hover:opacity-90"
-        : "border border-line bg-panel text-ink hover:bg-panel-2";
+      ? "bg-accent text-white hover:opacity-90"
+      : "border border-line bg-panel text-ink hover:bg-panel-2";
 
   const hintClass = tone ? "opacity-75" : "text-ink-faint";
 

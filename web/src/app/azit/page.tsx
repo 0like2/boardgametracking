@@ -79,7 +79,7 @@ export default function AzitPage() {
             <h3 className="flex items-center gap-2 font-bold"><Coffee size={18} className="text-accent" /> 음식 · 음료 · 보드게임</h3>
             <p className="mt-3 text-sm leading-7 text-ink-dim">외부 음식은 반입할 수 있어요. 식사 후 뒷정리와 분리수거를 부탁드립니다. 냉장고에 물이 있고, 커피 등은 주변에서 사 오시는 걸 권해요.</p>
             <p className="mt-2 text-sm leading-7 text-ink-dim">주변에 컴포즈·공차, 2층에 Various Bean이 있어요. Various Bean은 19시 전에 이용해 주세요.</p>
-            <Link href="/rentals" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent hover:underline">소장 보드게임 보기 · 게임 대여 신청 <ArrowUpRight size={15} /></Link>
+            <Link href="/rentals" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent hover:underline">보드게임 대여 예약 <ArrowUpRight size={15} /></Link>
           </article>
           <article className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
             <h3 className="flex items-center gap-2 font-bold"><Car size={18} className="text-accent" /> 주차 · 마무리</h3>

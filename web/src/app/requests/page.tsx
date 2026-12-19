@@ -80,7 +80,7 @@ export default async function RequestsPage() {
         </Link>
       </div>
       <p className="mt-1.5 text-sm text-ink-dim">
-        최근 대여 예약과 모임 요청입니다. 게임 카드를 눌러도 신청할 수 있어요.
+        최근 대여 예약과 모임 요청입니다. 새 예약은 대여 목록에서 신청하세요.
       </p>
       <Link href="/azit#reservation" className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 text-sm font-bold text-accent hover:bg-accent/10">
         <span>참깨하우스 예약 · 실시간 시간표</span><span aria-hidden>→</span>

@@ -28,7 +28,7 @@ SECONDARY = ROOT / "web/data/games.b.json"
 # These games were sold after the source spreadsheet was made. Keeping the
 # exclusions here prevents a later offline rebuild from putting them back.
 SOLD_IDS = {
-    "13588", "7180", "5222", "15778", "3508", "16895", "21216",
+    "13588", "7180", "5222", "16895", "21216",
     "17156", "17279", "17173", "17290",
 }
 
@@ -36,7 +36,7 @@ SOLD_IDS = {
 UNLISTED_IDS = {"15001", "17119"}
 MYSTERY_SHELF = ROOT / "web/data/mystery-shelf.json"
 
-# Purchases after the spreadsheet's last batch. Blank values are intentional
+# Games registered after the spreadsheet's last batch, including older purchases. Blank values are intentional
 # where neither the owner's rulebooks nor a reliable public listing had data.
 CURATED_GAMES = [
     ("20722", 430533, "포르마지오", "Formaggio", 2025, 1, 4, 30, 45, 14, 2.40, None, "전략게임", None),
@@ -82,6 +82,13 @@ CURATED_GAMES = [
     ("14424", 335275, "월링 위치크래프트", "Whirling Witchcraft", 2021, 2, 5, 15, 30, 14, 1.83, 7.0, "가족게임", None),
     ("9881", 262722, "정령섬: 찢긴 땅", "Spirit Island: Jagged Earth", 2020, 1, 6, 90, 120, 13, 4.52, 6.6, "전략게임", "정령섬"),
     ("4687", 67877, "블리츠", "Blitz", 2010, 3, 6, 30, 30, 10, 1.04, 6.9, "파티게임", None),
+    # Confirmed on the shelves in December. The batch tracks registration, not purchase.
+    ("bgg-175640", 175640, "비뉴스 딜럭스 에디션", "Vinhos: Deluxe Edition", 2016, 1, 4, 90, 180, 12, 3.99, None, "전략게임", None),
+    ("bgg-342479", 342479, "어쌔신 크리드 올로그 주사위 게임", "Orlog: Assassin's Creed Valhalla Dice Game", 2021, 2, 2, 10, 30, 8, 1.36, None, "전략게임", None),
+    ("19013", 371794, "몬스터를 먹자! 던전밥 보드게임", "Monster Eater: A Delicious in Dungeon Board Game", 2022, 2, 5, 45, 45, 10, 1.88, None, "카드게임", None),
+    ("bgg-336794", 336794, "갤럭시 트러커", "Galaxy Trucker", 2021, 2, 4, 20, 30, 8, 2.26, None, "가족게임", None),
+    ("bgg-255615", 255615, "착한 녀석들", "GoodCritters", 2018, 4, 8, 30, 45, 12, None, None, "파티게임", None),
+    ("bgg-284653", 284653, "마인드 MGMT", "Mind MGMT: The Psychic Espionage Game", 2021, 1, 5, 60, 60, 13, 2.92, None, "전략게임", None),
 ]
 
 
@@ -374,6 +381,15 @@ def main() -> int:
     magical_athlete["batch"] = "12월"
     magical_athlete["weight"] = 1.27
     games.append(magical_athlete)
+    games.append({**secondary["19110"], "batch": "12월", "gameType": "전략게임"})
+    # Use a local cover when the Korean printing differs from Boardlife's edition.
+    covers = {
+        "bgg-175640": "vinhos.png", "bgg-342479": "orlog.png",
+        "bgg-336794": "galaxy-trucker.webp", "bgg-255615": "goodcritters.webp",
+        "bgg-284653": "mind-mgmt.webp",
+    }
+    for gid, filename in covers.items():
+        by_id[gid]["localCover"] = "/covers/" + filename
 
     # Keep published game IDs and slugs stable for ballots, reviews and rentals.
     boardlife = json.loads((OUT.parent / "boardlife.json").read_text(encoding="utf-8"))

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
 import { SITE_TITLE, SOCIAL } from "@/lib/site";
 import "./globals.css";
+import "./shelf.css";
 
 export const metadata: Metadata = {
   title: SITE_TITLE,

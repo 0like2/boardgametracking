@@ -6,24 +6,26 @@ import { BookOpen, CalendarPlus, PackageOpen, Sparkles } from "lucide-react";
 
 import type { Game } from "@/lib/games";
 import { usePlays } from "@/lib/collection";
+import { useShelf, ShelfSpot } from "./ShelfLocation";
 import { GameSheet } from "./GameSheet";
 
 /** The three primary actions, shown on the game detail page. */
 export function GameActions({ game }: { game: Game }) {
   const [mode, setMode] = useState<"meetup" | "play" | null>(null);
+  const shelf = useShelf();
   const { playCount, loaded } = usePlays();
   const count = playCount(game.id);
 
   return (
     <>
+      <ShelfSpot gameId={game.id} shelf={shelf}/>
       {game.gameType === "머더 미스터리" && (
         <Link href={`/mystery?game=${game.slug}`} className="flex items-center gap-2 rounded-xl border border-ink bg-[#e3dafa] px-4 py-3 font-bold">
           <BookOpen size={18}/> 머미 서재에서 리뷰 보기
         </Link>
       )}
       <div className="grid grid-cols-3 gap-2">
-        <Link
-          href={`/rentals?game=${game.slug}`}
+        <Link href={`/rentals?game=${encodeURIComponent(game.slug)}`} prefetch={false}
           className="flex flex-col items-center gap-1.5 rounded-xl bg-rating px-3 py-3 text-xs font-bold text-black transition-opacity hover:opacity-90"
         >
           <PackageOpen size={20} /> 대여 예약

@@ -10,6 +10,19 @@ export type PublicRental = {
   status: RentalStatus;
 };
 
+export function rentalsByGame(rentals: PublicRental[]) {
+  const grouped = new Map<string, PublicRental[]>();
+  for (const rental of rentals) {
+    const rows = grouped.get(rental.gameSlug) ?? [];
+    rows.push(rental);
+    grouped.set(rental.gameSlug, rows);
+  }
+  for (const rows of grouped.values()) {
+    rows.sort((a, b) => (a.pickupDate || "").localeCompare(b.pickupDate || ""));
+  }
+  return grouped;
+}
+
 export type AdminRental = PublicRental & {
   name: string;
   contact: string;

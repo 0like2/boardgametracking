@@ -8,7 +8,7 @@ import { ChevronDown, Menu } from "lucide-react";
 import { AuthButton } from "./AuthButton";
 import { SITE_TITLE, SOCIAL } from "@/lib/site";
 
-const links = [["/", "홈"], ["/games", "게임 찾기"], ["/mystery", "머미 서재"], ["/magazine", "매거진"], ["/rentals", "게임 대여"], ["/azit", "참깨하우스"], ["/awards", "올해의 게임"]];
+const links = [["/", "홈"], ["/games", "게임 찾기"], ["/rentals", "대여 예약"], ["/mystery", "머미 서재"], ["/magazine", "매거진"], ["/azit", "참깨하우스"], ["/awards", "올해의 게임"]];
 const more = [["/requests", "신청 현황"], ["/collection", "내 카드"], ["/ranking", "랭킹"], ["/meetup", "모임 요청"]];
 
 export function Navigation() {
